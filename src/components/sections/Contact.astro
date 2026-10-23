@@ -2,13 +2,16 @@
 import Form from "../ui/Form.astro";
 import SectionTitle from "../ui/SectionTitle.astro";
 import Section from "./Section.astro";
+import { getLang, useTranslations } from "../../i18n/utils";
+
+const t = useTranslations(getLang(Astro.url)).contact;
 ---
 
 <Section id="contact">
   <div class="mb-[140px] relative">
     <SectionTitle
-      sectionTitle="Contact Us"
-      description="Connect with Us: Let's Discuss Your Digital Marketing Needs"
+      sectionTitle={t.title}
+      description={t.description}
     />
     <Form />
   </div>

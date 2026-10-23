@@ -1,25 +1,43 @@
 ---
+import { Image } from "astro:assets";
+
 type Props = {
   index: number;
   title: string;
   description: string;
+  icon?: ImageMetadata;
 };
 
-const { index, title, description } = Astro.props;
+const { index, title, description, icon } = Astro.props;
 ---
 
 <div
   id="accordion__item"
-  class="accordion__item group h-[160px] bg-[#F3F3F3] overflow-hidden w-full transition-all duration-500 mb-[30px] rounded-[45px] border border-dark shadow-[0px_5px_0px_#191a23]"
+  data-reveal
+  style={`--i:${index - 1}`}
+  class="accordion__item group h-[160px] bg-[#F3F3F3] overflow-hidden w-full transition-all duration-500 mb-[30px] rounded-[45px] border border-dark shadow-[0px_5px_0px_#191a23] hover:shadow-[0px_9px_0px_#191a23] hover:-translate-y-1"
 >
   <button
-    class="accordion__toggle w-full h-[160px] flex items-center justify-between p-[60px] cursor-pointer"
+    class="accordion__toggle w-full h-[160px] flex items-center justify-between px-6 py-[60px] sm:p-[60px] cursor-pointer"
     id={`${title} accordion__item menu button`}
     aria-expanded="false"
     aria-controls={`${title} accordion__item menu content`}
   >
-    <div class="flex items-center gap-[25px]">
-      <span class="hidden sm:block sm:text-6xl">0{index}</span>
+    <div class="flex items-center gap-4 sm:gap-[25px] text-left">
+      <span class="step-number hidden sm:block sm:text-6xl">0{index}</span>
+      {
+        icon && (
+          <span class="step-icon shrink-0 w-[64px] h-[64px] sm:w-[78px] sm:h-[78px] rounded-[18px] bg-white border border-dark shadow-[0px_4px_0px_#191a23] flex items-center justify-center">
+            <Image
+              src={icon}
+              alt=""
+              width={128}
+              height={128}
+              class="step-icon__img w-[46px] h-[46px] sm:w-[56px] sm:h-[56px]"
+            />
+          </span>
+        )
+      }
       {title}
     </div>
     <div
@@ -44,6 +62,103 @@ const { index, title, description } = Astro.props;
   </div>
 </div>
 <style>
+  /* ---------- creative motion ---------- */
+  .accordion__item {
+    --r: calc((var(--i) - 2.5) * 0.6deg);
+  }
+  :global(html.reveal-ready) .accordion__item[data-reveal]:not(.is-visible) {
+    opacity: 0;
+    transform: translateY(48px) rotate(var(--r)) scale(0.98);
+  }
+  .accordion__item.is-visible {
+    animation: step-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--i) * 110ms);
+  }
+  @keyframes step-in {
+    from {
+      opacity: 0;
+      transform: translateY(48px) rotate(var(--r)) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .step-icon {
+    position: relative;
+    animation: icon-float 4.5s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.75s);
+  }
+  @keyframes icon-float {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-7px) rotate(4deg); }
+  }
+  .accordion__item:hover .step-icon__img {
+    animation: icon-wiggle 0.7s ease-in-out;
+  }
+  @keyframes icon-wiggle {
+    0% { transform: rotate(0) scale(1); }
+    25% { transform: rotate(-14deg) scale(1.15); }
+    50% { transform: rotate(10deg) scale(1.15); }
+    75% { transform: rotate(-5deg) scale(1.05); }
+    100% { transform: rotate(0) scale(1); }
+  }
+  .accordion__item.active .step-icon {
+    animation: icon-pop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    box-shadow: 0 4px 0 #191a23, 0 0 0 6px rgba(255, 255, 255, 0.7);
+  }
+  .accordion__item.active .step-icon__img {
+    filter: drop-shadow(0 0 10px rgba(185, 255, 102, 0.55));
+  }
+  @keyframes icon-pop {
+    0% { transform: scale(0.7) rotate(-90deg); }
+    60% { transform: scale(1.15) rotate(12deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+  .step-number {
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.3s;
+  }
+  .accordion__item:hover .step-number {
+    transform: translateX(6px) rotate(-6deg);
+  }
+
+  /* sparks spawned from the icon when a step opens */
+  :global(.step-spark) {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border: 2px solid #191a23;
+    pointer-events: none;
+    animation: spark-fly 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes spark-fly {
+    from { transform: translate(0, 0) scale(0.4) rotate(0); opacity: 1; }
+    to {
+      transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--rot));
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .accordion__item.is-visible,
+    .step-icon,
+    .accordion__item:hover .step-icon__img,
+    .accordion__item.active .step-icon {
+      animation: none;
+    }
+    :global(html.reveal-ready) .accordion__item[data-reveal]:not(.is-visible) {
+      opacity: 1;
+      transform: none;
+    }
+    .accordion__item:hover .step-number {
+      transform: none;
+    }
+  }
+
   .accordion__icon::before,
   .accordion__icon::after {
     content: "";
@@ -159,7 +274,59 @@ const { index, title, description } = Astro.props;
     });
   }
 
+  /* Reveal steps one by one when they scroll into view */
+  function revealSetup() {
+    const items = document.querySelectorAll<HTMLElement>("[data-reveal]");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !("IntersectionObserver" in window)) {
+      items.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+    document.documentElement.classList.add("reveal-ready");
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+    items.forEach((el) => io.observe(el));
+  }
+
+  /* Burst of little lime & dark shapes from the icon when a step opens */
+  function sparkBurst(item: HTMLElement) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const icon = item.querySelector<HTMLElement>(".step-icon");
+    if (!icon) return;
+    const colors = ["#b9ff66", "#191a23", "#ffffff"];
+    for (let k = 0; k < 10; k++) {
+      const s = document.createElement("span");
+      s.className = "step-spark";
+      const angle = (Math.PI * 2 * k) / 10 + Math.random() * 0.4;
+      const dist = 55 + Math.random() * 35;
+      s.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+      s.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+      s.style.setProperty("--rot", `${Math.random() * 360}deg`);
+      s.style.background = colors[k % colors.length];
+      s.style.borderRadius = k % 3 === 0 ? "50%" : k % 3 === 1 ? "3px" : "0";
+      icon.appendChild(s);
+      s.addEventListener("animationend", () => s.remove());
+    }
+  }
+
   // Run on page swap
+  revealSetup();
   accordionSetup();
+
+  /* Registered after accordionSetup so the "active" class is already set */
+  document.querySelectorAll<HTMLElement>(".accordion__item").forEach((item) => {
+    item.querySelector(".accordion__toggle")?.addEventListener("click", () => {
+      if (item.classList.contains("active")) sparkBurst(item);
+    });
+  });
   document.addEventListener("astro:after-swap", accordionSetup);
 </script>

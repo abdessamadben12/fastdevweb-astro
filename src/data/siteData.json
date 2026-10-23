@@ -1,8 +1,19 @@
 {
-  "title": "Servicios de diseño y desarrollo de aplicaciones web",
-  "description": "Este sitio web es un portafolio de servicios de diseño y desarrollo de aplicaciones web. Aquí encontrarás información sobre los servicios que ofrecemos, los proyectos en los que hemos trabajado y cómo puedes contactarnos.",
+  "name": "FastDevWeb",
+  "title": "FastDevWeb – Web Development & Design Agency",
+  "description": "FastDevWeb builds fast, SEO-ready websites, online stores and mobile apps for businesses in Morocco and worldwide.",
+  "url": "https://fastdevweb.com",
+  "address": {
+    "locality": "Casablanca",
+    "region": "Casablanca-Settat",
+    "country": "MA"
+  },
+  "logo": "/icon-512.png",
   "image": {
-    "src": "https://master--kreatif-software.netlify.app/og.png",
-    "alt": "Imagen del logo de Kreatif Software"
-  }
+    "src": "/og-fastdevweb.jpg",
+    "alt": "FastDevWeb – Web Development & Design Agency",
+    "width": 1200,
+    "height": 630
+  },
+  "_note": "Contact details (phone, address, socials) live in src/data/contact.ts"
 }

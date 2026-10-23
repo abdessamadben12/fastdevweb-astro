@@ -2,83 +2,39 @@
 import SectionTitle from "../ui/SectionTitle.astro";
 import ServiceCard from "../ui/ServiceCard.astro";
 import Section from "./Section.astro";
+import { getServices } from "../../data/services";
+import { getLang, localizePath, useTranslations } from "../../i18n/utils";
 
-import c1 from "../../assets/pics/card-pic1.png";
-import c2 from "../../assets/pics/card-pic2.png";
-import c3 from "../../assets/pics/card-pic3.png";
-import c4 from "../../assets/pics/card-pic4.png";
-import c5 from "../../assets/pics/card-pic5.png";
-import c6 from "../../assets/pics/card-pic6.png";
+const lang = getLang(Astro.url);
+const t = useTranslations(lang).services;
 
-const cards = [
-  {
-    index: 1,
-    titleTop: "Search Engine",
-    titleBottom: "Optimization",
-    img: c1,
-    alt: "SEO",
-    link: "https://google.com",
-  },
-  {
-    index: 2,
-    titleTop: "Pay-per-click",
-    titleBottom: "advertising",
-    img: c2,
-    alt: "SEO",
-    link: "https://google.com",
-  },
-  {
-    index: 3,
-    titleTop: "Social Media",
-    titleBottom: "Marketing",
-    img: c3,
-    alt: "SEO",
-    link: "https://google.com",
-  },
-  {
-    index: 1,
-    titleTop: "Email",
-    titleBottom: "Marketing",
-    img: c4,
-    alt: "SEO",
-    link: "https://google.com",
-  },
-  {
-    index: 2,
-    titleTop: "Content",
-    titleBottom: "Creation",
-    img: c5,
-    alt: "SEO",
-    link: "https://google.com",
-  },
-  {
-    index: 3,
-    titleTop: "Analytics and",
-    titleBottom: "Tracking",
-    img: c6,
-    alt: "SEO",
-    link: "https://google.com",
-  },
-];
-
-const description =
-  "At our digital marketing agency, we offer a range of services to help businesses grow and succeed online. These services include";
+/* Home page cards link straight to each service page (internal linking for SEO) */
+const services = getServices(lang);
 ---
 
 <Section>
   <div class="mt-[140px] mb-5">
-    <SectionTitle sectionTitle="Services" description={description} />
-    <div class="grid lg:grid-cols-2 lg:grid-rows-3 gap-10">
+    <SectionTitle sectionTitle={t.title} description={t.description} />
+    <div class="grid lg:grid-cols-2 gap-10">
       {
-        cards.map((card) => (
-          <ServiceCard
-            index={card.index}
-            titleTop={card.titleTop}
-            titleBottom={card.titleBottom}
-            img={card.img}
-            alt={card.alt}
-            link={card.link}
-          />
+        services.map((service, i) => (
+          <div
+            class={
+              i === services.length - 1 && services.length % 2 === 1
+                ? "lg:col-span-2 lg:w-[calc(50%-20px)] lg:mx-auto"
+                : ""
+            }
+          >
+            <ServiceCard
+              index={(i % 3) + 1}
+              titleTop={service.title[0]}
+              titleBottom={service.title[1]}
+              info={t.info}
+              img={service.icon}
+              alt={service.title.join(" ")}
+              link={localizePath(`/services/${service.slug}`, lang)}
+            />
+          </div>
         ))
       }
     </div>

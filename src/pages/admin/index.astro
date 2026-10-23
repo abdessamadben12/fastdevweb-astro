@@ -1,0 +1,62 @@
+---
+/* Decap CMS dashboard (config: public/admin/config.yml).
+   Opens only after signing in on /login: no backend, the check runs in the browser. */
+import { features } from "../../data/features";
+
+if (!features.login) return Astro.redirect("/");
+
+const adminHash = import.meta.env.PUBLIC_ADMIN_HASH ?? "";
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Dashboard | FastDevWeb</title>
+    <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
+    <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
+    <script is:inline define:vars={{ adminHash }}>
+      // Redirect to the login page when the session is missing or outdated
+      const session =
+        sessionStorage.getItem("fdw-admin") || localStorage.getItem("fdw-admin");
+      if (!adminHash || session !== adminHash) {
+        location.replace("/fr/login");
+      }
+    </script>
+    <style is:inline>
+      .admin-bar {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        z-index: 1000;
+        display: flex;
+        gap: 8px;
+      }
+      .admin-bar a,
+      .admin-bar button {
+        padding: 12px 18px;
+        border: 0;
+        border-radius: 10px;
+        background: #191a23;
+        color: #b9ff66;
+        font: 500 14px sans-serif;
+        text-decoration: none;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="admin-bar">
+      <button
+        type="button"
+        onclick="sessionStorage.removeItem('fdw-admin'); localStorage.removeItem('fdw-admin'); location.replace('/fr/login');"
+      >
+        Déconnexion
+      </button>
+    </div>
+    <script is:inline src="https://unpkg.com/decap-cms@3.16.3/dist/decap-cms.js"></script>
+  </body>
+</html>

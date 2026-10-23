@@ -11,7 +11,15 @@ import wob from "../../assets/icon7.svg";
 3. Black card with white title and white on black icon
 */
 
-const { index, titleTop, titleBottom, img, alt, link } = Astro.props;
+const {
+  index,
+  titleTop,
+  titleBottom,
+  img,
+  alt,
+  link,
+  info = "Service Info",
+} = Astro.props;
 ---
 
 <Card isUnderline={true}>
@@ -38,7 +46,7 @@ const { index, titleTop, titleBottom, img, alt, link } = Astro.props;
     <div class="flex items-end">
       <a href={link} class="flex items-center gap-3.5"
         ><Image src={index === 1 || index === 2 ? gob : wob} alt={alt} />
-        <span class="hidden sm:block">Service Info</span></a
+        <span class="hidden sm:block">{info}</span></a
       >
     </div>
   </div>

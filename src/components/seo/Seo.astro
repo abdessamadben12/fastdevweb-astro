@@ -1,68 +1,75 @@
 ---
 import siteData from "../../data/siteData.json";
-import jsonLDGenerator from "../../utils/jsonLD";
+import { getLang } from "../../i18n/utils";
+import {
+  abs,
+  organization,
+  renderJsonLd,
+  website,
+  type JsonLd,
+} from "../../utils/seo";
 
 type Props = {
-  // Pass title and description for internal pages
-  // If not given, this defaults to site data
-  // Url is automatic
-  // Robots are optional
-  // Frontmatter triggers a CMS post type
   title: string;
   description: string;
   url: string;
-  image?: { src: string; alt: string };
+  /* Root-relative or absolute image URL */
+  image?: { src: string; alt: string; width?: number; height?: number };
+  /* true = noindex, nofollow */
   robots?: boolean;
+  ogType?: "website" | "article";
+  jsonLd?: JsonLd[];
   frontmatter?: any;
 };
 
 const {
   title,
   description,
-  url = Astro.url,
   image,
-  frontmatter,
   robots,
+  ogType = "website",
+  jsonLd = [],
 } = Astro.props;
 
-// Again, frontmatter triggers CMS post type
-const jsonLD = jsonLDGenerator({
-  type: frontmatter ? "post" : "website",
-  post: frontmatter,
-  url,
-});
+const lang = getLang(Astro.url);
+/* Canonical always on the production domain, never on preview hosts */
+const canonical = abs(Astro.url.pathname);
+const img = image ?? siteData.image;
+const imgUrl = abs(img.src);
+const locale = lang === "fr" ? "fr_FR" : "en_US";
+const altLocale = lang === "fr" ? "en_US" : "fr_FR";
+const graph = renderJsonLd([organization(), website(lang), ...jsonLd]);
 ---
 
 <!-- SEO -->
-<link rel="canonical" href={url} />
+<link rel="canonical" href={canonical} />
+<meta
+  name="robots"
+  content={robots
+    ? "noindex, nofollow"
+    : "index, follow, max-image-preview:large, max-snippet:-1"}
+/>
 
 <!-- Open Graph -->
-<meta property="og:site_name" content="Site Name" />
+<meta property="og:site_name" content={siteData.name} />
+<meta property="og:type" content={ogType} />
+<meta property="og:locale" content={locale} />
+<meta property="og:locale:alternate" content={altLocale} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:url" content={url} />
-<meta property="og:image" content={image?.src || siteData.image.src} />
-<meta property="og:image:url" content={image?.src || siteData.image.src} />
-<meta
-  property="og:image:secure_url"
-  content={image?.src || siteData.image.src}
-/>
-<meta property="og:image:type" content="image/jpeg" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="600" />
-<meta property="og:image:alt" content={image?.alt || siteData.image.alt} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={imgUrl} />
+<meta property="og:image:secure_url" content={imgUrl} />
+{img.width && <meta property="og:image:width" content={String(img.width)} />}
+{img.height && <meta property="og:image:height" content={String(img.height)} />}
+<meta property="og:image:alt" content={img.alt} />
 
 <!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image" content={image?.src || siteData.image.src} />
-<meta name="twitter:image:alt" content={title} />
+<meta name="twitter:image" content={imgUrl} />
+<meta name="twitter:image:alt" content={img.alt} />
 
-<!-- Using environment domain -->
-<meta name="twitter:domain" content={import.meta.env.SITE} />
-
-{robots && <meta name="robots" content="noindex, nofollow" />}
-
-<!-- JSON LD -->
-<Fragment set:html={jsonLD} />
+<!-- JSON-LD -->
+<script type="application/ld+json" set:html={graph} />

@@ -1,0 +1,209 @@
+---
+import { Image } from "astro:assets";
+import Contact from "../components/sections/Contact.astro";
+import Process from "../components/sections/Process.astro";
+import Section from "../components/sections/Section.astro";
+import SectionTitle from "../components/ui/SectionTitle.astro";
+import { getServices } from "../data/services";
+import { getLang, localizePath, useTranslations } from "../i18n/utils";
+import MainLayout from "../layouts/MainLayout.astro";
+import { breadcrumbs, faqPage, service as serviceLd } from "../utils/seo";
+import "../styles/globals.css";
+
+type Props = { slug: string };
+
+const lang = getLang(Astro.url);
+const ui = useTranslations(lang);
+const t = ui.serviceDetail;
+const services = getServices(lang);
+const service = services.find((s) => s.slug === Astro.props.slug)!;
+const others = services.filter((s) => s.slug !== service.slug);
+const contactHref = localizePath("/#contact", lang);
+const title = service.title.join(" ");
+const path = localizePath(`/services/${service.slug}/`, lang);
+const jsonLd = [
+  serviceLd({
+    name: title,
+    serviceType: title,
+    description: service.seoDescription,
+    path,
+    image: service.hero.src,
+    lang,
+  }),
+  faqPage(service.faq),
+  breadcrumbs([
+    { name: ui.nav.home, path: localizePath("/", lang) },
+    { name: ui.nav.services, path: localizePath("/services/", lang) },
+    { name: title, path },
+  ]),
+];
+
+/* Card colour rotation, same system as ServiceCard: white / green / dark */
+const tones = ["bg-white", "bg-green", "bg-dark text-white", "bg-white"];
+---
+
+<MainLayout
+  title={service.seoTitle}
+  description={service.seoDescription}
+  image={{ src: service.hero.src, alt: title, width: 1280, height: 720 }}
+  jsonLd={jsonLd}
+>
+  <!-- Hero -->
+  <Section id="service-hero">
+    <div class="mt-[160px] grid lg:grid-cols-2 gap-12 items-center">
+      <div class="flex flex-col gap-7">
+        <a href={localizePath("/services", lang)} class="underline text-base"
+          >{t.allServices}</a
+        >
+        <div class="flex items-center gap-4">
+          <span
+            class="w-16 h-16 rounded-[14px] bg-white border border-dark shadow-[0px_3px_0px_#191a23] flex items-center justify-center"
+          >
+            <Image src={service.icon} alt="" width={48} height={48} class="w-10 h-10" />
+          </span>
+          <span class="greenhead text-base">{t.label}</span>
+        </div>
+        <h1>
+          {service.title[0]} <span class="greenhead">{service.title[1]}</span>
+        </h1>
+        <p class="text-[1.15rem] font-medium">{service.tagline}</p>
+        <p>{service.intro}</p>
+        <a href={contactHref} class="btn-primary w-full md:w-fit text-center"
+          >{t.cta}</a
+        >
+      </div>
+      <picture
+        class="block overflow-hidden rounded-[45px] border border-dark shadow-[0px_5px_0px_#191a23] bg-[#f3f3f3]"
+      >
+        <Image
+          src={service.hero}
+          alt={title}
+          widths={[640, 960, 1280]}
+          sizes="(min-width: 1024px) 620px, 100vw"
+          loading="eager"
+          class="w-full h-auto"
+        />
+      </picture>
+    </div>
+  </Section>
+
+  <!-- Features -->
+  <Section id="service-features">
+    <div class="mt-[140px]">
+      <SectionTitle sectionTitle={t.included} description={t.includedDescription} />
+      <div class="grid md:grid-cols-2 gap-10">
+        {
+          service.features.map((feature, i) => (
+            <div
+              class={`flex flex-col gap-4 p-[40px] sm:p-[50px] rounded-[45px] border border-dark shadow-[0px_5px_0px_#191a23] ${tones[i % tones.length]}`}
+            >
+              <span class="text-base opacity-70">0{i + 1}</span>
+              <h3>
+                <span class={i === 1 ? "whitehead" : "greenhead"}>
+                  {feature.title}
+                </span>
+              </h3>
+              <p>{feature.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </Section>
+
+  <!-- Deliverables + tech -->
+  <Section id="service-deliverables">
+    <div
+      class="mt-[140px] grid lg:grid-cols-2 gap-10 p-[40px] sm:p-[60px] rounded-[45px] bg-dark text-white"
+    >
+      <div>
+        <h2 class="greenhead w-fit mb-8">{t.deliverables}</h2>
+        <ul class="flex flex-col gap-4">
+          {
+            service.deliverables.map((item) => (
+              <li class="flex items-start gap-3">
+                <span class="mt-2 w-2.5 h-2.5 shrink-0 rounded-full bg-green" />
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <h2 class="whitehead w-fit mb-8">{t.tech}</h2>
+        <ul class="flex flex-wrap gap-3">
+          {
+            service.tech.map((tech) => (
+              <li class="px-4 py-2 rounded-full border border-white text-base">
+                {tech}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </Section>
+
+  <Process />
+
+  <!-- FAQ -->
+  <Section id="service-faq">
+    <div class="mt-[140px]">
+      <h2 class="greenhead w-fit mb-10">{t.faq}</h2>
+      <div class="flex flex-col gap-6">
+        {
+          service.faq.map((item) => (
+            <details class="group rounded-[45px] border border-dark shadow-[0px_5px_0px_#191a23] bg-white px-[40px] sm:px-[60px] py-[30px]">
+              <summary class="flex justify-between items-center gap-6 cursor-pointer list-none">
+                <h3>{item.q}</h3>
+                <span class="shrink-0 w-12 h-12 rounded-full border border-dark bg-[#f3f3f3] flex items-center justify-center text-2xl transition-transform duration-200 group-open:rotate-45">
+                  +
+                </span>
+              </summary>
+              <div class="h-[1px] bg-dark my-6" />
+              <p>{item.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </Section>
+
+  <!-- Other services -->
+  <Section id="other-services">
+    <div class="mt-[140px]">
+      <SectionTitle sectionTitle={t.others} description={t.othersDescription} />
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        {
+          others.map((other) => (
+            <a
+              href={localizePath(`/services/${other.slug}`, lang)}
+              class="flex items-center gap-5 p-6 rounded-[30px] bg-white border border-dark shadow-[0px_5px_0px_#191a23] transition-transform duration-200 hover:-translate-y-1"
+            >
+              <Image src={other.icon} alt="" width={64} height={64} class="w-14 h-14" />
+              <span class="flex flex-col">
+                <span class="font-medium">{other.title.join(" ")}</span>
+                <span class="text-base underline">{t.discover}</span>
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </Section>
+
+  <!-- CTA -->
+  <Section id="service-cta">
+    <div
+      class="mt-[140px] mb-[140px] flex flex-col md:flex-row gap-8 justify-between items-start md:items-center p-[40px] sm:p-[60px] rounded-[45px] bg-green border border-dark shadow-[0px_5px_0px_#191a23]"
+    >
+      <div class="flex flex-col gap-4 md:w-[60%]">
+        <h2>{t.ctaTitle}</h2>
+        <p>{t.ctaText}</p>
+      </div>
+      <a href={contactHref} class="btn-primary text-center w-full md:w-fit">{t.cta}</a>
+    </div>
+  </Section>
+
+  <Contact />
+</MainLayout>

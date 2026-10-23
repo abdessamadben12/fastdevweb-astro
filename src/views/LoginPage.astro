@@ -1,0 +1,167 @@
+---
+import { Image } from "astro:assets";
+import Section from "../components/sections/Section.astro";
+import { getLang, localizePath, useTranslations } from "../i18n/utils";
+import MainLayout from "../layouts/MainLayout.astro";
+import "../styles/globals.css";
+
+import logo from "../assets/logo-fdw.png";
+
+const lang = getLang(Astro.url);
+const ui = useTranslations(lang);
+const t = ui.login;
+
+/* Admin login without backend: credentials are a salted PBKDF2 hash in .env
+   (set with `npm run set-admin`), checked in the browser. */
+const admin = {
+  email: import.meta.env.PUBLIC_ADMIN_EMAIL ?? "",
+  salt: import.meta.env.PUBLIC_ADMIN_SALT ?? "",
+  hash: import.meta.env.PUBLIC_ADMIN_HASH ?? "",
+};
+---
+
+<MainLayout
+  robots={true}
+  title={ui.meta.loginTitle}
+  description={ui.meta.loginDescription}
+  robots={true}
+>
+  <Section id="login">
+    <div class="mt-[180px] mb-[100px] flex justify-center">
+      <div
+        class="w-full max-w-[520px] p-8 sm:p-[50px] rounded-[45px] bg-white border border-dark shadow-[0px_5px_0px_#191a23]"
+      >
+        <div class="flex justify-center mb-6 p-6 rounded-[30px] bg-dark">
+          <Image src={logo} alt="FastDevWeb Logo" width={320} class="w-[160px] h-auto" />
+        </div>
+        <h2 class="text-center mb-2">{t.welcome}</h2>
+        <p class="text-center mb-8 opacity-70">{t.subtitle}</p>
+
+        <form
+          id="loginForm"
+          novalidate
+          class="flex flex-col gap-5"
+          data-invalid-email={t.invalidEmail}
+          data-short-password={t.shortPassword}
+          data-signing-in={t.signingIn}
+          data-invalid-credentials={t.invalidCredentials}
+          data-not-configured={t.notConfigured}
+          data-admin-email={admin.email}
+          data-admin-salt={admin.salt}
+          data-admin-hash={admin.hash}
+          data-show={t.show}
+          data-hide={t.hide}
+        >
+          <div>
+            <label for="loginEmail" class="block mb-2">{t.email}*</label>
+            <input
+              type="email"
+              id="loginEmail"
+              name="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+              class="w-full px-[30px] py-[18px] border border-black rounded-[14px] outline-none focus:shadow-[0px_3px_0px_#191a23]"
+            />
+          </div>
+
+          <div>
+            <label for="loginPassword" class="block mb-2">{t.password}*</label>
+            <div class="relative">
+              <input
+                type="password"
+                id="loginPassword"
+                name="password"
+                placeholder="••••••••"
+                autocomplete="current-password"
+                required
+                minlength="6"
+                class="w-full pl-[30px] pr-[110px] py-[18px] border border-black rounded-[14px] outline-none focus:shadow-[0px_3px_0px_#191a23]"
+              />
+              <button
+                type="button"
+                id="togglePassword"
+                class="absolute right-5 top-1/2 -translate-y-1/2 text-base underline"
+                >{t.show}</button
+              >
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-4 justify-between items-center text-base">
+            <label class="flex items-center gap-3 cursor-pointer">
+              <input type="checkbox" name="remember" class="w-5 h-5 accent-black" />
+              {t.remember}
+            </label>
+            <a href="#" class="underline">{t.forgot}</a>
+          </div>
+
+          <p id="loginMessage" class="text-base hidden" role="alert"></p>
+
+          <button type="submit" class="btn-primary w-full">{t.submit}</button>
+        </form>
+
+        <p class="text-center mt-8 text-base">
+          {t.noAccount}
+          <a href={localizePath("/#contact", lang)} class="underline font-medium"
+            >{t.contact}</a
+          >
+        </p>
+      </div>
+    </div>
+  </Section>
+</MainLayout>
+
+<script>
+  const form = document.getElementById("loginForm") as HTMLFormElement;
+  const email = document.getElementById("loginEmail") as HTMLInputElement;
+  const password = document.getElementById("loginPassword") as HTMLInputElement;
+  const toggle = document.getElementById("togglePassword") as HTMLButtonElement;
+  const message = document.getElementById("loginMessage") as HTMLParagraphElement;
+  const text = form.dataset;
+
+  toggle.addEventListener("click", () => {
+    const hidden = password.type === "password";
+    password.type = hidden ? "text" : "password";
+    toggle.textContent = (hidden ? text.hide : text.show) ?? "";
+  });
+
+  const showMessage = (msg: string | undefined, ok: boolean) => {
+    message.textContent = msg ?? "";
+    message.classList.remove("hidden", "text-red-600", "greenhead");
+    message.classList.add(ok ? "greenhead" : "text-red-600");
+  };
+
+  // Must match ITERATIONS in scripts/set-admin.mjs
+  const ITERATIONS = 150000;
+
+  const hashCredentials = async (value: string, salt: string) => {
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey("raw", enc.encode(value), "PBKDF2", false, [
+      "deriveBits",
+    ]);
+    const bits = await crypto.subtle.deriveBits(
+      { name: "PBKDF2", hash: "SHA-256", salt: enc.encode(salt), iterations: ITERATIONS },
+      key,
+      256
+    );
+    return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  };
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!email.validity.valid) return showMessage(text.invalidEmail, false);
+    if (password.value.length < 6) return showMessage(text.shortPassword, false);
+    if (!text.adminHash || !text.adminSalt) return showMessage(text.notConfigured, false);
+
+    showMessage(text.signingIn, true);
+    const login = email.value.trim().toLowerCase();
+    const hash = await hashCredentials(`${login}:${password.value}`, text.adminSalt);
+
+    if (login !== text.adminEmail || hash !== text.adminHash) {
+      return showMessage(text.invalidCredentials, false);
+    }
+    const remember = (form.elements.namedItem("remember") as HTMLInputElement).checked;
+    (remember ? localStorage : sessionStorage).setItem("fdw-admin", hash);
+    location.href = "/admin/";
+  });
+</script>

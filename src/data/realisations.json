@@ -1,0 +1,43 @@
+{
+  "items": [
+    {
+      "visible": true,
+      "title": {
+        "en": "Local restaurant",
+        "fr": "Restaurant local"
+      },
+      "description": {
+        "en": "For a local restaurant, we implemented a targeted PPC campaign that resulted in a 50% increase in website traffic and a 25% increase in sales.",
+        "fr": "Pour un restaurant local, nous avons mis en place une campagne publicitaire ciblée qui a augmenté le trafic du site de 50 % et les ventes de 25 %."
+      },
+      "image": "",
+      "link": ""
+    },
+    {
+      "visible": true,
+      "title": {
+        "en": "B2B software company",
+        "fr": "Éditeur de logiciels B2B"
+      },
+      "description": {
+        "en": "For a B2B software company, we developed an SEO strategy that resulted in a first page ranking for key keywords and a 200% increase in organic traffic.",
+        "fr": "Pour un éditeur de logiciels B2B, nous avons élaboré une stratégie SEO qui l'a placé en première page sur des mots-clés stratégiques et a augmenté le trafic organique de 200 %."
+      },
+      "image": "",
+      "link": ""
+    },
+    {
+      "visible": true,
+      "title": {
+        "en": "National retail chain",
+        "fr": "Chaîne de magasins nationale"
+      },
+      "description": {
+        "en": "For a national retail chain, we created a social media marketing campaign that increased followers by 25% and generated a 20% increase in online sales.",
+        "fr": "Pour une chaîne de magasins nationale, nous avons créé une campagne sur les réseaux sociaux qui a augmenté le nombre d'abonnés de 25 % et les ventes en ligne de 20 %."
+      },
+      "image": "",
+      "link": ""
+    }
+  ]
+}

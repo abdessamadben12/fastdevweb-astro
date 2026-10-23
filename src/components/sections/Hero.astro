@@ -2,6 +2,10 @@
 import { Image } from "astro:assets";
 import HeroIlust from "../../assets/pics/hero-pic.png";
 import Section from "./Section.astro";
+import { getLang, localizePath, useTranslations } from "../../i18n/utils";
+
+const lang = getLang(Astro.url);
+const t = useTranslations(lang).hero;
 ---
 
 <Section id="home">
@@ -9,18 +13,22 @@ import Section from "./Section.astro";
     class="grid grid-cols-1 grid-template md:grid-cols-2 md:grid-rows-1 mt-[135px]"
   >
     <div class="flex flex-col w-full lg:w-[66.5%]">
-      <h1>Navigating the digital landscape for success</h1>
+      <h1>{t.title}</h1>
     </div>
     <picture class="row-span-1 md:row-span-3">
-      <Image src={HeroIlust} alt="Hero Ilustration" loading="eager" />
+      <Image src={HeroIlust} alt="FastDevWeb web development and digital growth illustration"
+        widths={[400, 600, 800]}
+        sizes="(max-width: 768px) 90vw, 50vw"
+        loading="eager"
+        fetchpriority="high"
+      />
     </picture>
     <div class="w-full lg:w-[66.5%]">
-      <p class="my-[35px]">
-        Our digital marketing agency helps businesses grow and succeed online
-        through a range of services including SEO, PPC, social media marketing,
-        and content creation.
-      </p>
-      <button class="btn-primary w-full md:w-auto">Book a consultation</button>
+      <p class="my-[35px]">{t.text}</p>
+      <a
+        href={localizePath("/#contact", lang)}
+        class="btn-primary block text-center w-full md:w-fit">{t.cta}</a
+      >
     </div>
   </div>
 </Section>

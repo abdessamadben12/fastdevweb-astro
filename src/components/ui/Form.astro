@@ -1,71 +1,201 @@
 ---
 import { Image } from "astro:assets";
 import decorForm from "../../assets/pics/contact-pic.png";
+import { whatsappUrl } from "../../data/contact";
+import { getServices } from "../../data/services";
+import { getLang, useTranslations } from "../../i18n/utils";
+
+const lang = getLang(Astro.url);
+const ui = useTranslations(lang);
+const t = ui.contact;
+/* Messages are emailed by FormSubmit (no backend): to PUBLIC_FORM_EMAIL,
+   with a copy to every address in PUBLIC_FORM_CC (see .env) */
+const formEmail = import.meta.env.PUBLIC_FORM_EMAIL ?? "";
+const formCc = import.meta.env.PUBLIC_FORM_CC ?? "";
+const services = getServices(lang).map((service) => service.title.join(" "));
+
+const inputClass =
+  "w-full px-[30px] py-[18px] border border-black rounded-[14px] text-black outline-none bg-white aria-[invalid=true]:border-red-600 aria-[invalid=true]:border-2";
+const errorClass = "field-error text-red-600 text-base mt-2 hidden";
 ---
 
 <div
   class="flex relative justify-start items-center p-[60px] bg-[#F3F3F3] rounded-[45px] overflow-hidden"
 >
-  <form class="bg-white sm:p-6 h-full w-full lg:max-w-lg">
+  <form
+    id="contactForm"
+    novalidate
+    action={formEmail ? `https://formsubmit.co/ajax/${formEmail}` : ""}
+    method="POST"
+    data-cc={formCc}
+    data-quote-message={t.quoteMessage}
+    data-sending={t.sending}
+    data-success={t.success}
+    data-error={t.error}
+    data-errors={JSON.stringify(t.errors)}
+    class="bg-white sm:p-6 h-full w-full lg:max-w-lg"
+  >
     <div class="flex flex-col sm:flex-row gap-[35px] sm:items-center mb-10">
       <div class="flex items-center gap-[14px]">
         <input
-          type="checkbox"
-          id="checkbox1"
-          name="checkbox1"
+          type="radio"
+          id="typeContact"
+          name="type"
+          value="contact"
+          checked
           class="form-checkbox text-black"
         />
-        <label for="checkbox1" class="text-black">Say Hi</label>
+        <label for="typeContact" class="text-black">{t.sayHi}</label>
       </div>
       <div class="flex items-center gap-[14px]">
         <input
-          type="checkbox"
-          id="checkbox2"
-          name="checkbox2"
+          type="radio"
+          id="typeQuote"
+          name="type"
+          value="quote"
           class="form-checkbox text-black"
         />
-        <label for="checkbox2" class="flex items-center text-black"
-          >Get a Quote</label
+        <label for="typeQuote" class="flex items-center text-black"
+          >{t.getQuote}</label
         >
       </div>
     </div>
 
+    <!-- Honeypot against spam bots, hidden from users -->
+    <input
+      type="text"
+      name="_honey"
+      tabindex="-1"
+      autocomplete="off"
+      class="hidden"
+      aria-hidden="true"
+    />
+
     <div class="mb-4">
-      <label for="name" class="block text-black mb-2">Name*</label>
+      <label for="name" class="block text-black mb-2">{t.name}*</label>
       <input
         type="text"
         id="name"
         name="name"
-        placeholder="Name"
-        class="w-full px-[30px] py-[18px] border border-black rounded-[14px] text-black outline-none"
+        placeholder={t.name}
+        required
+        minlength="2"
+        maxlength="100"
+        autocomplete="name"
+        aria-describedby="name-error"
+        class={inputClass}
       />
+      <p id="name-error" class={errorClass}></p>
     </div>
 
     <div class="mb-4">
-      <label for="email" class="block text-black mb-2">Email*</label>
+      <label for="email" class="block text-black mb-2">{t.email}*</label>
       <input
         type="email"
         id="email"
         name="email"
-        placeholder="Email"
-        class="w-full px-[30px] py-[18px] border border-black rounded-[14px] text-black outline-none"
+        placeholder={t.email}
+        required
+        maxlength="254"
+        autocomplete="email"
+        aria-describedby="email-error"
+        class={inputClass}
       />
+      <p id="email-error" class={errorClass}></p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-4 mb-4">
+      <div>
+        <label for="phone" class="block text-black mb-2">{t.phone}</label>
+        <input
+          type="tel"
+          id="phone"
+          name="phone"
+          placeholder="+212 6 00 00 00 00"
+          maxlength="30"
+          autocomplete="tel"
+          aria-describedby="phone-error"
+          class={inputClass}
+        />
+        <p id="phone-error" class={errorClass}></p>
+      </div>
+      <div>
+        <label for="company" class="block text-black mb-2">{t.company}</label>
+        <input
+          type="text"
+          id="company"
+          name="company"
+          placeholder={t.company}
+          maxlength="100"
+          autocomplete="organization"
+          class={inputClass}
+        />
+      </div>
+    </div>
+
+    <!-- Only shown for quote requests -->
+    <div id="quoteFields" class="hidden">
+      <div class="mb-4">
+        <label for="service" class="block text-black mb-2">{t.service}</label>
+        <select id="service" name="service" class={inputClass}>
+          <option value="">{t.choose}</option>
+          {services.map((service) => <option>{service}</option>)}
+          <option>{t.other}</option>
+        </select>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4 mb-4">
+        <div>
+          <label for="budget" class="block text-black mb-2">{t.budget}</label>
+          <select id="budget" name="budget" class={inputClass}>
+            <option value="">{t.choose}</option>
+            {t.budgets.map((budget) => <option>{budget}</option>)}
+          </select>
+        </div>
+        <div>
+          <label for="deadline" class="block text-black mb-2">{t.deadline}</label>
+          <select id="deadline" name="deadline" class={inputClass}>
+            <option value="">{t.choose}</option>
+            {t.deadlines.map((deadline) => <option>{deadline}</option>)}
+          </select>
+        </div>
+      </div>
     </div>
 
     <div class="mb-4">
-      <label for="message" class="block text-black mb-2">Message*</label>
+      <label for="message" class="block text-black mb-2">{t.message}*</label>
       <textarea
         id="message"
         name="message"
-        placeholder="Message"
-        class="w-full px-[30px] py-[18px] border border-black rounded-[14px] text-black outline-none"
+        placeholder={t.message}
+        required
+        minlength="10"
+        maxlength="5000"
+        rows="4"
+        aria-describedby="message-error"
+        class={inputClass}
       ></textarea>
+      <p id="message-error" class={errorClass}></p>
     </div>
 
-    <button type="submit" name="submit" class="btn-primary w-full">Send</button>
+    <!-- Global status: polite for progress/success, assertive for errors -->
+    <div id="formStatus" class="mb-4 text-base hidden" aria-live="polite">
+      <p id="formStatusText"></p>
+      <a
+        id="formFallback"
+        href={whatsappUrl(ui.footer.whatsappMessage)}
+        target="_blank"
+        rel="noopener"
+        class="hidden underline font-medium mt-2"
+        >{t.errors.fallback} →</a
+      >
+    </div>
+
+    <button type="submit" name="submit" class="btn-primary w-full disabled:opacity-60"
+      >{t.send}</button
+    >
   </form>
   <picture class="absolute right-[-25%] top-[2%] bottom-[2%] hidden lg:block">
-    <Image src={decorForm} alt="decor" />
+    <Image src={decorForm} alt="" />
   </picture>
 </div>
 <style>
@@ -99,35 +229,200 @@ import decorForm from "../../assets/pics/contact-pic.png";
   }
 </style>
 <script>
-  function formSetup() {
-    var cb1 = document.getElementById("checkbox1") as HTMLInputElement;
-    var cb2 = document.getElementById("checkbox2") as HTMLInputElement;
-    var message = document.getElementById("message") as HTMLInputElement;
+  /* Max wait for FormSubmit before showing a timeout error */
+  const TIMEOUT_MS = 15000;
+  /* Block sending the same form again right after a success */
+  const COOLDOWN_MS = 60000;
+  const COOLDOWN_KEY = "fdw-form-sent";
 
-    if (cb1 && cb2) {
-      cb1.checked = true;
+  type ErrorKey =
+    | "fix"
+    | "name"
+    | "email"
+    | "phone"
+    | "message"
+    | "offline"
+    | "timeout"
+    | "notConfigured"
+    | "notActivated"
+    | "tooMany"
+    | "cooldown";
 
-      cb2.addEventListener("change", function () {
-        if (cb2.checked) {
-          cb1.checked = false;
-          message.value =
-            "We're interested in your services! Please contact us";
-        } else {
-          message.value = "";
-          cb1.checked = true;
-        }
-      });
-      cb1.addEventListener("change", function () {
-        if (cb1.checked) {
-          cb2.checked = false;
-          message.value = "";
-        } else {
-          cb2.checked = true;
-          message.value =
-            "We're interested in your services! Please contact us";
-        }
-      });
+  /* Error raised for a known failure, with the message key to display */
+  class FormError extends Error {
+    constructor(public key: ErrorKey | "error") {
+      super(key);
     }
+  }
+
+  const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const PHONE_PATTERN = /^\+?[0-9 ().-]{6,30}$/;
+
+  const readStorage = (key: string) => {
+    try {
+      return Number(sessionStorage.getItem(key)) || 0;
+    } catch {
+      return 0;
+    }
+  };
+  const writeStorage = (key: string, value: number) => {
+    try {
+      sessionStorage.setItem(key, String(value));
+    } catch {
+      /* storage blocked (private mode): the cooldown is simply skipped */
+    }
+  };
+
+  function formSetup() {
+    const form = document.getElementById("contactForm") as HTMLFormElement | null;
+    if (!form) return;
+
+    const text = form.dataset;
+    const errors = JSON.parse(text.errors ?? "{}") as Record<ErrorKey, string>;
+    const field = (name: string) =>
+      form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement;
+    const message = field("message") as HTMLTextAreaElement;
+    const quoteFields = document.getElementById("quoteFields") as HTMLDivElement;
+    const status = document.getElementById("formStatus") as HTMLDivElement;
+    const statusText = document.getElementById("formStatusText") as HTMLParagraphElement;
+    const fallback = document.getElementById("formFallback") as HTMLAnchorElement;
+    const submit = form.querySelector("button[type=submit]") as HTMLButtonElement;
+
+    const showStatus = (msg: string | undefined, kind: "info" | "success" | "error") => {
+      statusText.textContent = msg ?? "";
+      status.classList.remove("hidden", "text-red-600", "greenhead");
+      status.classList.add(kind === "error" ? "text-red-600" : "greenhead");
+      status.setAttribute("role", kind === "error" ? "alert" : "status");
+      status.setAttribute("aria-live", kind === "error" ? "assertive" : "polite");
+      fallback.classList.toggle("hidden", kind !== "error");
+      fallback.classList.toggle("block", kind === "error");
+    };
+
+    const setFieldError = (name: string, msg: string | null) => {
+      const input = field(name);
+      const error = document.getElementById(`${name}-error`);
+      input.setAttribute("aria-invalid", msg ? "true" : "false");
+      if (error) {
+        error.textContent = msg ?? "";
+        error.classList.toggle("hidden", !msg);
+      }
+    };
+
+    /* Returns the names of the invalid fields, after showing their errors */
+    const validate = () => {
+      const value = (name: string) => field(name).value.trim();
+      const checks: [string, boolean, ErrorKey][] = [
+        ["name", value("name").length >= 2, "name"],
+        ["email", EMAIL_PATTERN.test(value("email")), "email"],
+        ["phone", !value("phone") || PHONE_PATTERN.test(value("phone")), "phone"],
+        ["message", value("message").length >= 10, "message"],
+      ];
+      const invalid = checks.filter(([, ok]) => !ok).map(([name]) => name);
+      checks.forEach(([name, ok, key]) => setFieldError(name, ok ? null : errors[key]));
+      return invalid;
+    };
+
+    /* Clear a field's error as soon as the user fixes it */
+    ["name", "email", "phone", "message"].forEach((name) =>
+      field(name).addEventListener("input", () => {
+        if (field(name).getAttribute("aria-invalid") === "true") validate();
+      })
+    );
+
+    /* Toggle quote fields and prefill the message */
+    form.querySelectorAll<HTMLInputElement>("input[name=type]").forEach((radio) =>
+      radio.addEventListener("change", () => {
+        const isQuote = radio.value === "quote" && radio.checked;
+        quoteFields.classList.toggle("hidden", !isQuote);
+        if (isQuote && !message.value) message.value = text.quoteMessage ?? "";
+        if (!isQuote && message.value === text.quoteMessage) message.value = "";
+      })
+    );
+
+    const send = async (data: FormData) => {
+      if (!form.getAttribute("action")) throw new FormError("notConfigured");
+      if (!navigator.onLine) throw new FormError("offline");
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+      let res: Response;
+      try {
+        res = await fetch(form.action, {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          body: data,
+          signal: controller.signal,
+        });
+      } catch (error) {
+        throw new FormError(
+          (error as Error).name === "AbortError" ? "timeout" : navigator.onLine ? "error" : "offline"
+        );
+      } finally {
+        clearTimeout(timer);
+      }
+
+      if (res.status === 429) throw new FormError("tooMany");
+      const result = await res.json().catch(() => ({}) as Record<string, unknown>);
+      // FormSubmit answers { success: "true" } once the address is activated
+      if (res.ok && String(result.success) === "true") return;
+
+      const detail = String(result.message ?? "").toLowerCase();
+      console.error("[contact form] FormSubmit error", res.status, result);
+      if (detail.includes("activat") || detail.includes("confirm")) {
+        throw new FormError("notActivated");
+      }
+      throw new FormError("error");
+    };
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (submit.disabled) return;
+
+      const invalid = validate();
+      if (invalid.length) {
+        showStatus(errors.fix, "error");
+        field(invalid[0]).focus();
+        return;
+      }
+
+      if (Date.now() - readStorage(COOLDOWN_KEY) < COOLDOWN_MS) {
+        return showStatus(errors.cooldown, "error");
+      }
+
+      const data = new FormData(form);
+      // A bot filled the hidden field: pretend it worked and send nothing
+      if (data.get("_honey")) return showStatus(text.success, "success");
+
+      ["name", "email", "phone", "company", "message"].forEach((name) =>
+        data.set(name, String(data.get(name) ?? "").trim())
+      );
+      const isQuote = data.get("type") === "quote";
+      data.set("_subject", `${isQuote ? "[Devis]" : "[Contact]"} ${data.get("name")}`);
+      data.set("_replyto", String(data.get("email")));
+      data.set("_template", "table");
+      data.set("_captcha", "false");
+      if (text.cc) data.set("_cc", text.cc);
+
+      submit.disabled = true;
+      submit.setAttribute("aria-busy", "true");
+      showStatus(text.sending, "info");
+
+      try {
+        await send(data);
+        writeStorage(COOLDOWN_KEY, Date.now());
+        form.reset();
+        quoteFields.classList.add("hidden");
+        showStatus(text.success, "success");
+      } catch (error) {
+        // The form keeps what the user typed so they can retry
+        const key = error instanceof FormError ? error.key : "error";
+        if (!(error instanceof FormError)) console.error("[contact form]", error);
+        showStatus(key === "error" ? text.error : errors[key], "error");
+      } finally {
+        submit.disabled = false;
+        submit.removeAttribute("aria-busy");
+      }
+    });
   }
 
   formSetup();

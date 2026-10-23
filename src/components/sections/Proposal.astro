@@ -2,8 +2,12 @@
 import { Image } from "astro:assets";
 import Card from "../ui/Card.astro";
 import Section from "./Section.astro";
+import { getLang, localizePath, useTranslations } from "../../i18n/utils";
 
 import propImg from "../../assets/pics/proposal-pic.png";
+
+const lang = getLang(Astro.url);
+const t = useTranslations(lang).proposal;
 ---
 
 <Section>
@@ -12,19 +16,18 @@ import propImg from "../../assets/pics/proposal-pic.png";
       class="flex bg-[#F3F3F3] rounded-[45px] p-[60px] relative mt-[123px] mb-[163px]"
     >
       <div class="w-full md:w-[40%] flex flex-col gap-[26px]">
-        <h2>Let's make things happen</h2>
-        <p>
-          Contact us today to learn more about how our digital marketing
-          services can help your business grow and succeed online.
-        </p>
-        <button class="btn-primary">Get your free proposal</button>
+        <h2>{t.title}</h2>
+        <p>{t.text}</p>
+        <a href={localizePath("/#contact", lang)} class="btn-primary text-center"
+          >{t.cta}</a
+        >
       </div>
       <picture
         class="hidden md:flex absolute right-[-10%] lg:right-0 top-[-15%] h-[450px] items-center justify-center"
       >
         <Image
           src={propImg}
-          alt="This is an illustration"
+          alt="Illustration of a new web project kick-off"
           class="hidden md:flex lg:h-full lg:w-auto"
         />
       </picture>

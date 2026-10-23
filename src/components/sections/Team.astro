@@ -2,9 +2,9 @@
 import SectionTitle from "../ui/SectionTitle.astro";
 import TeamCard from "../ui/TeamCard.astro";
 import Section from "./Section.astro";
+import { getLang, useTranslations } from "../../i18n/utils";
 
-const description =
-  "Meet the skilled and experienced team behind our successful digital marketing strategies";
+const t = useTranslations(getLang(Astro.url)).team;
 
 import {
   default as p1,
@@ -20,48 +20,36 @@ const team = [
     pic: p1,
     name: "Maria Katz",
     role: "CEO",
-    description:
-      "3+ years of experience in paid search advertising. Skilled in campaign management and performance analysis",
     link: "https://linkedin.com",
   },
   {
     pic: p2,
     name: "Maria Katz",
     role: "CEO",
-    description:
-      "3+ years of experience in paid search advertising. Skilled in campaign management and performance analysis",
     link: "https://linkedin.com",
   },
   {
     pic: p3,
     name: "Maria Katz",
     role: "CEO",
-    description:
-      "3+ years of experience in paid search advertising. Skilled in campaign management and performance analysis",
     link: "https://linkedin.com",
   },
   {
     pic: p4,
     name: "Maria Katz",
     role: "CEO",
-    description:
-      "3+ years of experience in paid search advertising. Skilled in campaign management and performance analysis",
     link: "https://linkedin.com",
   },
   {
     pic: p5,
     name: "Maria Katz",
     role: "CEO",
-    description:
-      "3+ years of experience in paid search advertising. Skilled in campaign management and performance analysis",
     link: "https://linkedin.com",
   },
   {
     pic: p6,
     name: "Maria Katz",
     role: "CEO",
-    description:
-      "3+ years of experience in paid search advertising. Skilled in campaign management and performance analys",
     link: "https://linkedin.com",
   },
 ];
@@ -69,7 +57,7 @@ const team = [
 
 <Section id="about">
   <div class="mt-[140px]">
-    <SectionTitle sectionTitle="Team" description={description} />
+    <SectionTitle sectionTitle={t.title} description={t.description} />
     <div
       class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 grid-rows-2 gap-10"
     >
@@ -80,14 +68,14 @@ const team = [
             pic={member.pic}
             name={member.name}
             role={member.role}
-            description={member.description}
+            description={t.memberText}
             link={member.link}
           />
         ))
       }
     </div>
     <div class="flex justify-end mt-10">
-      <button class="btn-primary">See all team</button>
+      <button class="btn-primary">{t.cta}</button>
     </div>
   </div>
 </Section>

@@ -1,0 +1,44 @@
+# Builds the static site and publishes it on GitHub Pages at every push on master.
+# The .env file is not on GitHub: set the same values in
+# Settings > Secrets and variables > Actions > Variables (they are public in the page anyway).
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: withastro/action@v3
+        env:
+          PUBLIC_FORM_EMAIL: ${{ vars.PUBLIC_FORM_EMAIL }}
+          PUBLIC_FORM_CC: ${{ vars.PUBLIC_FORM_CC }}
+          PUBLIC_LOGIN_ENABLED: ${{ vars.PUBLIC_LOGIN_ENABLED }}
+          PUBLIC_SHOW_REALISATIONS: ${{ vars.PUBLIC_SHOW_REALISATIONS }}
+          PUBLIC_ADMIN_EMAIL: ${{ vars.PUBLIC_ADMIN_EMAIL }}
+          PUBLIC_ADMIN_SALT: ${{ vars.PUBLIC_ADMIN_SALT }}
+          PUBLIC_ADMIN_HASH: ${{ vars.PUBLIC_ADMIN_HASH }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

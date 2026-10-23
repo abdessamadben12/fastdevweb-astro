@@ -1,0 +1,148 @@
+---
+import { Image } from "astro:assets";
+import Section from "../components/sections/Section.astro";
+import { formatDate, getPosts } from "../data/posts";
+import { getServices } from "../data/services";
+import { getLang, localizePath, useTranslations } from "../i18n/utils";
+import MainLayout from "../layouts/MainLayout.astro";
+import { blogPosting, breadcrumbs } from "../utils/seo";
+import "../styles/globals.css";
+
+type Props = { slug: string };
+
+const lang = getLang(Astro.url);
+const t = useTranslations(lang).blog;
+const posts = getPosts(lang);
+const post = posts.find((p) => p.slug === Astro.props.slug)!;
+const related = posts.filter((p) => p.slug !== post.slug).slice(0, 2);
+const relatedServices = getServices(lang).filter((s) => post.services.includes(s.slug));
+
+/* Content blocks: "## Title" is a subheading, [text](/path) is a link.
+   Internal paths ("/services/seo") get the current language prefix. */
+const linkPattern = /\[([^\]]+)\]\(([^)]+)\)/g;
+const toParts = (block: string) => {
+  const parts: { text: string; href?: string }[] = [];
+  let last = 0;
+  for (const match of block.matchAll(linkPattern)) {
+    if (match.index! > last) parts.push({ text: block.slice(last, match.index) });
+    const href = match[2].startsWith("/") ? localizePath(match[2], lang) : match[2];
+    parts.push({ text: match[1], href });
+    last = match.index! + match[0].length;
+  }
+  if (last < block.length) parts.push({ text: block.slice(last) });
+  return parts;
+};
+/* Keep titles under ~60 characters so Google does not truncate them */
+const pageTitle =
+  `${post.title} | FastDevWeb`.length > 60 ? post.title : `${post.title} | FastDevWeb`;
+---
+
+<MainLayout
+  title={pageTitle}
+  description={post.excerpt}
+  ogType="article"
+  jsonLd={[
+    blogPosting({
+      title: post.title,
+      description: post.excerpt,
+      path: localizePath(`/blog/${post.slug}/`, lang),
+      image: post.img.src,
+      date: post.date,
+      author: post.author,
+      lang,
+    }),
+    breadcrumbs([
+      { name: useTranslations(lang).nav.home, path: localizePath("/", lang) },
+      { name: t.title, path: localizePath("/blog/", lang) },
+      { name: post.title, path: localizePath(`/blog/${post.slug}/`, lang) },
+    ]),
+  ]}
+>
+  <Section id="post">
+    <article class="mt-[180px] mb-5 max-w-[860px] mx-auto">
+      <a href={localizePath("/blog", lang)} class="underline text-base"
+        >{t.back}</a
+      >
+      <span class="greenhead w-fit text-base block mt-8">{post.category}</span>
+      <h1 class="my-6">{post.title}</h1>
+      <p class="opacity-70">
+        {post.author} · {formatDate(post.date, lang)} · {post.readTime}
+        {t.read}
+      </p>
+
+      <picture
+        class="flex justify-center my-10 p-10 rounded-[45px] bg-white border border-dark shadow-[0px_5px_0px_#191a23]"
+      >
+        <Image src={post.img} alt={post.title} class="h-[220px] w-auto" />
+      </picture>
+
+      <div class="flex flex-col gap-6">
+        {
+          post.content.map((block) =>
+            block.startsWith("## ") ? (
+              <h2 class="mt-6">{block.slice(3)}</h2>
+            ) : (
+              <p class="text-[1.15rem] leading-relaxed">
+                {toParts(block).map((part) =>
+                  part.href ? (
+                    <a href={part.href} class="underline decoration-green decoration-2 underline-offset-4 font-medium hover:bg-green">
+                      {part.text}
+                    </a>
+                  ) : (
+                    part.text
+                  )
+                )}
+              </p>
+            )
+          )
+        }
+      </div>
+
+      {
+        relatedServices.length > 0 && (
+          <aside class="mt-16">
+            <h2 class="mb-6">{t.relatedServices}</h2>
+            <div class="grid sm:grid-cols-2 gap-6">
+              {relatedServices.map((service) => (
+                <a
+                  href={localizePath(`/services/${service.slug}`, lang)}
+                  class="flex items-center justify-between gap-4 p-6 rounded-[30px] bg-green border border-dark shadow-[0px_5px_0px_#191a23] transition-transform duration-200 hover:-translate-y-1"
+                >
+                  <h3>{service.title.join(" ")}</h3>
+                  <span aria-hidden="true" class="text-2xl">→</span>
+                </a>
+              ))}
+            </div>
+          </aside>
+        )
+      }
+
+      <div
+        class="flex flex-col sm:flex-row gap-6 justify-between items-center mt-16 p-[50px] rounded-[45px] bg-dark text-white"
+      >
+        <h3>{t.ctaTitle}</h3>
+        <a href={localizePath("/#contact", lang)} class="btn-tertiary text-center"
+          >{t.ctaButton}</a
+        >
+      </div>
+    </article>
+
+    <div class="max-w-[860px] mx-auto mt-[100px] mb-[140px]">
+      <h2 class="mb-8">{t.related}</h2>
+      <div class="grid md:grid-cols-2 gap-10">
+        {
+          related.map((p) => (
+            <a
+              href={localizePath(`/blog/${p.slug}`, lang)}
+              class="flex flex-col gap-4 p-8 rounded-[45px] bg-white border border-dark shadow-[0px_5px_0px_#191a23] transition-transform duration-200 hover:-translate-y-1"
+            >
+              <span class="greenhead w-fit text-base">{p.category}</span>
+              <h3>{p.title}</h3>
+              <p>{p.excerpt}</p>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </Section>
+</MainLayout>

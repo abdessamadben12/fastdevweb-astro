@@ -1,0 +1,7 @@
+# FastDevWeb – https://fastdevweb.com
+User-agent: *
+Allow: /
+# Content dashboard (Decap CMS) – not for search engines
+Disallow: /admin/
+
+Sitemap: https://fastdevweb.com/sitemap.xml

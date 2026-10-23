@@ -1,0 +1,151 @@
+---
+import { Image } from "astro:assets";
+import Contact from "../components/sections/Contact.astro";
+import Process from "../components/sections/Process.astro";
+import Section from "../components/sections/Section.astro";
+import SectionTitle from "../components/ui/SectionTitle.astro";
+import { getServices } from "../data/services";
+import { getLang, localizePath, useTranslations } from "../i18n/utils";
+import MainLayout from "../layouts/MainLayout.astro";
+import "../styles/globals.css";
+
+const lang = getLang(Astro.url);
+const ui = useTranslations(lang);
+const t = ui.aboutPage;
+const services = getServices(lang);
+const contactHref = localizePath("/#contact", lang);
+
+/*
+  Brand film: drop the ElevenLabs export at public/videos/about-fastdevweb.mp4
+  and it shows up here on the next build. Until then the poster is displayed.
+*/
+const VIDEO = "/videos/about-fastdevweb.mp4";
+const POSTER = "/videos/about-poster.webp";
+const hasVideo =
+  Object.keys(import.meta.glob("/public/videos/about-fastdevweb.mp4")).length > 0;
+
+const tones = ["bg-white", "bg-green", "bg-dark text-white", "bg-white"];
+---
+
+<MainLayout title={ui.meta.aboutTitle} description={ui.meta.aboutDescription}>
+  <!-- Hero -->
+  <Section id="about-hero">
+    <div class="mt-[180px] mb-[60px] flex flex-col gap-8 lg:w-[75%]">
+      <h1>
+        {t.heroBefore} <span class="greenhead">{t.heroHighlight}</span>
+        {t.heroAfter}
+      </h1>
+      <p>{t.heroText}</p>
+      <a href={contactHref} class="btn-primary w-full md:w-fit text-center"
+        >{t.cta}</a
+      >
+    </div>
+  </Section>
+
+  <!-- Brand film -->
+  <Section id="about-video">
+    <div class="flex flex-col gap-6">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8">
+        <h2 class="greenhead w-fit">{t.videoTitle}</h2>
+        {hasVideo && <p class="text-base">{t.videoCaption}</p>}
+      </div>
+      <div
+        class="relative overflow-hidden rounded-[45px] border border-dark shadow-[0px_5px_0px_#191a23] bg-[#f3f3f3] aspect-video"
+      >
+        {
+          hasVideo ? (
+            <video
+              class="w-full h-full object-cover"
+              src={VIDEO}
+              poster={POSTER}
+              controls
+              playsinline
+              preload="metadata"
+            />
+          ) : (
+            <>
+              <img
+                src={POSTER}
+                alt={t.videoTitle}
+                class="w-full h-full object-cover"
+                loading="lazy"
+              />
+              <span class="absolute left-6 bottom-6 sm:left-10 sm:bottom-10 btn-primary pointer-events-none">
+                {t.videoSoon}
+              </span>
+            </>
+          )
+        }
+      </div>
+    </div>
+  </Section>
+
+  <!-- Mission -->
+  <Section id="mission">
+    <div
+      class="mt-[140px] grid lg:grid-cols-[1fr_2fr] gap-10 p-[40px] sm:p-[60px] rounded-[45px] bg-dark text-white"
+    >
+      <h2 class="greenhead w-fit h-fit">{t.missionTitle}</h2>
+      <p class="text-[1.25rem] leading-relaxed">{t.missionText}</p>
+    </div>
+  </Section>
+
+  <!-- Values -->
+  <Section id="values">
+    <div class="mt-[140px]">
+      <SectionTitle sectionTitle={t.valuesTitle} description={t.valuesDescription} />
+      <div class="grid md:grid-cols-2 gap-10">
+        {
+          t.values.map(([title, text], i) => (
+            <div
+              class={`flex flex-col gap-4 p-[40px] sm:p-[50px] rounded-[45px] border border-dark shadow-[0px_5px_0px_#191a23] ${tones[i % tones.length]}`}
+            >
+              <h3>
+                <span class={i === 1 ? "whitehead" : "greenhead"}>{title}</span>
+              </h3>
+              <p>{text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </Section>
+
+  <!-- Services -->
+  <Section id="about-services">
+    <div class="mt-[140px]">
+      <SectionTitle
+        sectionTitle={t.servicesTitle}
+        description={t.servicesDescription}
+      />
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-10">
+        {
+          services.map((service) => (
+            <a
+              href={localizePath(`/services/${service.slug}`, lang)}
+              class="group flex flex-col overflow-hidden rounded-[45px] bg-white border border-dark shadow-[0px_5px_0px_#191a23] transition-transform duration-200 hover:-translate-y-1"
+            >
+              <Image
+                src={service.hero}
+                alt={service.title.join(" ")}
+                widths={[480, 720]}
+                sizes="(min-width: 1024px) 400px, 100vw"
+                class="w-full h-auto bg-[#f3f3f3]"
+              />
+              <div class="flex flex-col gap-3 p-8 border-t border-dark">
+                <h3>
+                  <span class="greenhead">{service.title.join(" ")}</span>
+                </h3>
+                <p>{service.tagline}</p>
+                <span class="underline text-base">{ui.serviceDetail.discover}</span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </Section>
+
+  <Process />
+  <Contact />
+</MainLayout>

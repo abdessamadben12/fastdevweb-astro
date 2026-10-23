@@ -1,0 +1,49 @@
+---
+import Section from "./Section.astro";
+import { getLang, localizePath, useTranslations } from "../../i18n/utils";
+
+const lang = getLang(Astro.url);
+const t = useTranslations(lang).homeVideo;
+
+/* Short loop generated with ElevenLabs (Seedance 2.5), muted for autoplay */
+---
+
+<Section id="showreel">
+  <div
+    class="mt-[100px] grid lg:grid-cols-[3fr_2fr] gap-10 items-center p-6 sm:p-10 rounded-[45px] bg-dark text-white"
+  >
+    <div class="overflow-hidden rounded-[30px] border border-green aspect-video bg-[#f3f3f3]">
+      <video
+        class="w-full h-full object-cover"
+        src="/videos/home-loop.mp4"
+        poster="/videos/home-loop.webp"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        aria-label={t.title}
+      ></video>
+    </div>
+    <div class="flex flex-col gap-6 lg:pr-6">
+      <h2><span class="greenhead">{t.title}</span></h2>
+      <p>{t.text}</p>
+      <a
+        href={localizePath("/about", lang)}
+        class="btn-tertiary text-center w-full md:w-fit">{t.cta}</a
+      >
+    </div>
+  </div>
+</Section>
+
+<script>
+  /* Respect users who prefer reduced motion */
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document
+      .querySelectorAll<HTMLVideoElement>("#showreel video")
+      .forEach((v) => {
+        v.removeAttribute("autoplay");
+        v.pause();
+      });
+  }
+</script>

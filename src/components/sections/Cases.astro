@@ -2,54 +2,57 @@
 import { Image } from "astro:assets";
 import Card from "../ui/Card.astro";
 import Section from "./Section.astro";
+import { getLang, useTranslations } from "../../i18n/utils";
 
-const cards = [
-  {
-    index: 0,
-    title:
-      "For a local restaurant, we implemented a targeted PPC campaign that resulted in a 50% increase in website traffic and a 25% increase in sales.",
-    link: "https://google.com",
-  },
-  {
-    index: 1,
-    title:
-      "For a B2B software company, we developed an SEO strategy that resulted in a first page ranking for key keywords and a 200% increase in organic traffic.",
-    link: "https://google.com",
-  },
-  {
-    index: 1,
-    title:
-      "For a national retail chain, we created a social media marketing campaign that increased followers by 25% and generated a 20% increase in online sales.",
-    link: "https://google.com",
-  },
-];
+/* Edited from the dashboard (/admin) — see public/admin/config.yml */
+import realisations from "../../data/realisations.json";
+
+const lang = getLang(Astro.url);
+const t = useTranslations(lang).cases;
+
+const cards = realisations.items.filter((item) => item.visible !== false);
 
 import larrow from "../../assets/icon3.svg";
 import SectionTitle from "../ui/SectionTitle.astro";
 ---
 
-<Section id="cases">
-  <SectionTitle
-    sectionTitle="Case Studies"
-    description="Explore Real-Life Examples of Our Proven Digital Marketing Success through Our Case Studies"
-  />
-  <div class="flex flex-col lg:flex-row justify-between rounded-[45px] p-1">
-    {
-      cards.map((card) => (
-        <Card>
-          <div class="flex p-[60px] h-full bg-dark text-white rounded-[45px] m-[1px]">
-            <div class="flex flex-col gap-5">
-              <p>{card.title}</p>
-              <a href={card.link} class="flex items-center gap-[15px]">
-                <span class="text-green">Case Info</span>
-                <picture>
-                  <Image src={larrow} alt="Arrow pointing up right" />
-                </picture>
-              </a>
+{
+  cards.length > 0 && (
+    <Section id="cases">
+      <SectionTitle sectionTitle={t.title} description={t.description} />
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 rounded-[45px] p-1">
+        {cards.map((card) => (
+          <Card>
+            <div class="flex flex-col h-full bg-dark text-white rounded-[45px] m-[1px] overflow-hidden">
+              {card.image && (
+                <img
+                  src={card.image}
+                  alt={card.title[lang]}
+                  loading="lazy"
+                  class="w-full h-[200px] object-cover"
+                />
+              )}
+              <div class="flex flex-col gap-5 p-[40px] lg:p-[50px] h-full">
+                <h3 class="text-green">{card.title[lang]}</h3>
+                <p>{card.description[lang]}</p>
+                {card.link && (
+                  <a
+                    href={card.link}
+                    target="_blank"
+                    rel="noopener"
+                    class="flex items-center gap-[15px] mt-auto"
+                  >
+                    <span class="text-green">{t.info}</span>
+                    <picture>
+                      <Image src={larrow} alt="Arrow pointing up right" />
+                    </picture>
+                  </a>
+                )}
+              </div>
             </div>
-          </div>
-        </Card>
-      ))
-    }
-  </div>
-</Section>
+          </Card>
+        ))}
+      </div>
+    </Section>
+  )
+}

@@ -1,0 +1,64 @@
+---
+import { Image } from "astro:assets";
+import Section from "../components/sections/Section.astro";
+import SectionTitle from "../components/ui/SectionTitle.astro";
+import { formatDate, getPosts } from "../data/posts";
+import { getLang, localizePath, useTranslations } from "../i18n/utils";
+import MainLayout from "../layouts/MainLayout.astro";
+import "../styles/globals.css";
+
+const lang = getLang(Astro.url);
+const ui = useTranslations(lang);
+const t = ui.blog;
+const postHref = (slug: string) => localizePath(`/blog/${slug}`, lang);
+
+const [featured, ...others] = getPosts(lang);
+---
+
+<MainLayout title={ui.meta.blogTitle} description={ui.meta.blogDescription}>
+  <Section id="blog">
+    <div class="mt-[180px] mb-5">
+      <SectionTitle as="h1" sectionTitle={t.title} description={t.description} />
+
+      <!-- Featured post -->
+      <a
+        href={postHref(featured.slug)}
+        class="grid lg:grid-cols-2 gap-10 items-center p-8 sm:p-[50px] mb-10 rounded-[45px] bg-dark text-white border border-dark shadow-[0px_5px_0px_#191a23] transition-transform duration-200 hover:-translate-y-1"
+      >
+        <div class="flex flex-col gap-6">
+          <span class="greenhead w-fit text-base">{featured.category}</span>
+          <h2>{featured.title}</h2>
+          <p>{featured.excerpt}</p>
+          <span class="text-base opacity-80">
+            {formatDate(featured.date, lang)} · {featured.readTime} {t.read}
+          </span>
+        </div>
+        <picture class="flex justify-center">
+          <Image src={featured.img} alt={featured.title} class="w-3/4 h-auto" />
+        </picture>
+      </a>
+
+      <!-- Other posts -->
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+        {
+          others.map((post) => (
+            <a
+              href={postHref(post.slug)}
+              class="flex flex-col gap-5 p-8 rounded-[45px] bg-white border border-dark shadow-[0px_5px_0px_#191a23] transition-transform duration-200 hover:-translate-y-1"
+            >
+              <picture class="flex justify-center h-[160px]">
+                <Image src={post.img} alt={post.title} class="h-full w-auto" />
+              </picture>
+              <span class="greenhead w-fit text-base">{post.category}</span>
+              <h3>{post.title}</h3>
+              <p>{post.excerpt}</p>
+              <span class="text-base mt-auto opacity-70">
+                {formatDate(post.date, lang)} · {post.readTime} {t.read}
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </Section>
+</MainLayout>

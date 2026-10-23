@@ -1,0 +1,119 @@
+---
+import Contact from "../components/sections/Contact.astro";
+import Process from "../components/sections/Process.astro";
+import Section from "../components/sections/Section.astro";
+import SectionTitle from "../components/ui/SectionTitle.astro";
+import ServiceCard from "../components/ui/ServiceCard.astro";
+import { getLang, localizePath, useTranslations } from "../i18n/utils";
+import MainLayout from "../layouts/MainLayout.astro";
+import "../styles/globals.css";
+
+import { getServices } from "../data/services";
+
+const lang = getLang(Astro.url);
+const ui = useTranslations(lang);
+const t = ui.servicesPage;
+const contactHref = localizePath("/#contact", lang);
+
+/* Each card opens its own service page (src/views/ServiceDetailPage.astro) */
+const services = getServices(lang).map((service, i) => ({
+  index: (i % 3) + 1,
+  img: service.icon,
+  alt: service.title.join(" "),
+  title: service.title,
+  link: localizePath(`/services/${service.slug}`, lang),
+}));
+
+const plans = [
+  { name: "Starter", price: "$490", features: t.plans[0] },
+  { name: "Business", price: "$1,490", features: t.plans[1], featured: true },
+  { name: "Premium", price: t.custom, features: t.plans[2] },
+];
+---
+
+<MainLayout
+  title={ui.meta.servicesTitle}
+  description={ui.meta.servicesDescription}
+>
+  <Section id="services-hero">
+    <div class="mt-[180px] mb-[60px] flex flex-col gap-8 lg:w-[70%]">
+      <h1>
+        {t.heroBefore} <span class="greenhead">{t.heroHighlight}</span>
+        {t.heroAfter}
+      </h1>
+      <p>{t.heroText}</p>
+      <a href={contactHref} class="btn-primary w-full md:w-fit text-center"
+        >{t.heroCta}</a
+      >
+    </div>
+  </Section>
+
+  <Section id="services-list">
+    <div class="mt-[60px] mb-5">
+      <SectionTitle sectionTitle={t.listTitle} description={t.listDescription} />
+      <div class="grid lg:grid-cols-2 gap-10">
+        {
+          services.map((service, i) => (
+            <div
+              class={
+                i === services.length - 1 && services.length % 2 === 1
+                  ? "lg:col-span-2 lg:w-[calc(50%-20px)] lg:mx-auto"
+                  : ""
+              }
+            >
+              <ServiceCard
+                index={service.index}
+                titleTop={service.title[0]}
+                titleBottom={service.title[1]}
+                img={service.img}
+                alt={service.alt}
+                link={service.link}
+                info={ui.services.info}
+              />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </Section>
+
+  <Section id="pricing">
+    <div class="mt-[140px]">
+      <SectionTitle
+        sectionTitle={t.pricingTitle}
+        description={t.pricingDescription}
+      />
+      <div class="grid lg:grid-cols-3 gap-10">
+        {
+          plans.map((plan) => (
+            <div
+              class={`flex flex-col justify-between gap-8 p-[50px] rounded-[45px] border border-dark shadow-[0px_5px_0px_#191a23] ${plan.featured ? "bg-dark text-white" : "bg-white"}`}
+            >
+              <div>
+                <h3 class="greenhead w-fit text-black">{plan.name}</h3>
+                <p class="text-[2.5rem] font-medium my-6">{plan.price}</p>
+                <ul class="flex flex-col gap-3">
+                  {plan.features.map((feature) => (
+                    <li class="flex items-center gap-3">
+                      <span class="w-2 h-2 rounded-full bg-green" />
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <a
+                href={contactHref}
+                class={`text-center ${plan.featured ? "btn-tertiary" : "btn-primary"}`}
+              >
+                {t.getStarted}
+              </a>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </Section>
+
+  <Process />
+  <Contact />
+</MainLayout>

@@ -2,16 +2,150 @@
 import Accordion from "../ui/Accordion.astro";
 import SectionTitle from "../ui/SectionTitle.astro";
 import Section from "./Section.astro";
+import { getLang, useTranslations } from "../../i18n/utils";
 
-const description = "Step-by-Step Guide to Achieving Your Business Goals";
+const t = useTranslations(getLang(Astro.url)).process;
 ---
 
 <Section id="services">
-  <div class="mt-[140px]">
-    <SectionTitle
-      sectionTitle="Our Working Process"
-      description={description}
-    />
+  <div class="process mt-[140px] relative">
+    <!-- Creative decoration: floating shapes + a lime scribble that draws itself -->
+    <div class="process__deco hidden lg:block" aria-hidden="true">
+      <svg class="deco-orbit" viewBox="0 0 220 220" width="220" height="220">
+        <ellipse cx="110" cy="110" rx="100" ry="46" fill="none" stroke="#191a23" stroke-width="1.5" stroke-dasharray="6 8"></ellipse>
+        <circle class="deco-orbit__dot" cx="210" cy="110" r="9" fill="#b9ff66" stroke="#191a23" stroke-width="2"></circle>
+      </svg>
+      <svg class="deco-star" viewBox="0 0 100 100" width="84" height="84">
+        <path d="M50 0 C54 34 66 46 100 50 C66 54 54 66 50 100 C46 66 34 54 0 50 C34 46 46 34 50 0Z" fill="#b9ff66" stroke="#191a23" stroke-width="3"></path>
+      </svg>
+      <svg class="deco-star deco-star--small" viewBox="0 0 100 100" width="38" height="38">
+        <path d="M50 0 C54 34 66 46 100 50 C66 54 54 66 50 100 C46 66 34 54 0 50 C34 46 46 34 50 0Z" fill="#191a23"></path>
+      </svg>
+      <span class="deco-blob"></span>
+    </div>
+
+    <SectionTitle sectionTitle={t.title} description={t.description} />
+
+    <svg class="process__scribble" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M4 40 C60 8 110 56 170 30 S280 6 330 34 S450 58 500 26 S570 18 596 30" fill="none" stroke="#b9ff66" stroke-width="7" stroke-linecap="round"></path>
+    </svg>
+
     <Accordion />
   </div>
 </Section>
+
+<style>
+  .process__deco {
+    position: absolute;
+    right: 10px;
+    top: -60px;
+    width: 260px;
+    height: 200px;
+    pointer-events: none;
+  }
+  .deco-orbit {
+    position: absolute;
+    right: 20px;
+    top: 0;
+    animation: orbit-tilt 9s ease-in-out infinite;
+  }
+  .deco-orbit__dot {
+    transform-origin: 110px 110px;
+    animation: orbit-spin 6s linear infinite;
+  }
+  .deco-star {
+    position: absolute;
+    right: 90px;
+    top: 58px;
+    animation: star-spin 7s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  .deco-star--small {
+    right: 10px;
+    top: 140px;
+    animation-duration: 5s;
+    animation-direction: reverse;
+  }
+  .deco-blob {
+    position: absolute;
+    right: 210px;
+    top: 140px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #191a23;
+    animation: blob-bounce 2.4s ease-in-out infinite;
+  }
+  @keyframes orbit-tilt {
+    0%, 100% { transform: rotate(-12deg); }
+    50% { transform: rotate(12deg); }
+  }
+  @keyframes orbit-spin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes star-spin {
+    0% { transform: rotate(0) scale(1); }
+    50% { transform: rotate(180deg) scale(1.18); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+  @keyframes blob-bounce {
+    0%, 100% { transform: translateY(0) scale(1, 1); }
+    45% { transform: translateY(-34px) scale(0.92, 1.08); }
+    55% { transform: translateY(-34px) scale(0.92, 1.08); }
+    90% { transform: translateY(0) scale(1.15, 0.85); }
+  }
+
+  .process__scribble {
+    display: block;
+    width: min(420px, 70%);
+    height: 34px;
+    margin: -60px auto 50px;
+  }
+  @media (min-width: 640px) {
+    .process__scribble {
+      margin-left: 0;
+    }
+  }
+  .process__scribble path {
+    stroke-dasharray: 760;
+    stroke-dashoffset: 760;
+  }
+  .process__scribble.is-drawn path {
+    animation: scribble-draw 1.6s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  }
+  @keyframes scribble-draw {
+    to { stroke-dashoffset: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .deco-orbit,
+    .deco-orbit__dot,
+    .deco-star,
+    .deco-blob {
+      animation: none;
+    }
+    .process__scribble path {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<SVGElement>(".process__scribble").forEach((el) => {
+    if (!("IntersectionObserver" in window)) {
+      el.classList.add("is-drawn");
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            el.classList.add("is-drawn");
+            io.disconnect();
+          }
+        });
+      },
+      { threshold: 0.6 }
+    );
+    io.observe(el);
+  });
+</script>

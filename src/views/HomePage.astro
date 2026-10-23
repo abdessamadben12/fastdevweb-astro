@@ -1,0 +1,27 @@
+---
+import Cases from "../components/sections/Cases.astro";
+import Contact from "../components/sections/Contact.astro";
+import Hero from "../components/sections/Hero.astro";
+import Process from "../components/sections/Process.astro";
+import Proposal from "../components/sections/Proposal.astro";
+import Services from "../components/sections/Services.astro";
+import Showreel from "../components/sections/Showreel.astro";
+import Testimonials from "../components/sections/Testimonials.astro";
+import { getLang, useTranslations } from "../i18n/utils";
+import MainLayout from "../layouts/MainLayout.astro";
+import { features } from "../data/features";
+import "../styles/globals.css";
+
+const t = useTranslations(getLang(Astro.url)).meta;
+---
+
+<MainLayout title={t.homeTitle} description={t.homeDescription}>
+  <Hero />
+  <Showreel />
+  <Services />
+  <Proposal />
+  {features.realisations && <Cases />}
+  <Process />
+  <Testimonials />
+  <Contact />
+</MainLayout>
