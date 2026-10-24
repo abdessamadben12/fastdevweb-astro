@@ -13,7 +13,7 @@ import { getServices } from "../data/services";
 const lang = getLang(Astro.url);
 const ui = useTranslations(lang);
 const t = ui.servicesPage;
-const contactHref = localizePath("/#contact", lang);
+const contactHref = localizePath("/#quote", lang);
 
 /* Each card opens its own service page (src/views/ServiceDetailPage.astro) */
 const services = getServices(lang).map((service, i) => ({

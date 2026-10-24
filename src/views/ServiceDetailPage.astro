@@ -18,7 +18,7 @@ const t = ui.serviceDetail;
 const services = getServices(lang);
 const service = services.find((s) => s.slug === Astro.props.slug)!;
 const others = services.filter((s) => s.slug !== service.slug);
-const contactHref = localizePath("/#contact", lang);
+const contactHref = localizePath(`/#quote-${service.slug}`, lang);
 const title = service.title.join(" ");
 const path = localizePath(`/services/${service.slug}/`, lang);
 const jsonLd = [

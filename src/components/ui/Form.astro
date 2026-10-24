@@ -12,7 +12,10 @@ const t = ui.contact;
    with a copy to every address in PUBLIC_FORM_CC (see .env) */
 const formEmail = import.meta.env.PUBLIC_FORM_EMAIL ?? "";
 const formCc = import.meta.env.PUBLIC_FORM_CC ?? "";
-const services = getServices(lang).map((service) => service.title.join(" "));
+const services = getServices(lang).map((service) => ({
+  slug: service.slug,
+  title: service.title.join(" "),
+}));
 
 const inputClass =
   "w-full px-[30px] py-[18px] border border-black rounded-[14px] text-black outline-none bg-white aria-[invalid=true]:border-red-600 aria-[invalid=true]:border-2";
@@ -25,6 +28,7 @@ const errorClass = "field-error text-red-600 text-base mt-2 hidden";
   <form
     id="contactForm"
     novalidate
+    style="scroll-margin-top: 140px"
     action={formEmail ? `https://formsubmit.co/ajax/${formEmail}` : ""}
     method="POST"
     data-cc={formCc}
@@ -139,7 +143,7 @@ const errorClass = "field-error text-red-600 text-base mt-2 hidden";
         <label for="service" class="block text-black mb-2">{t.service}</label>
         <select id="service" name="service" class={inputClass}>
           <option value="">{t.choose}</option>
-          {services.map((service) => <option>{service}</option>)}
+          {services.map((service) => <option data-slug={service.slug}>{service.title}</option>)}
           <option>{t.other}</option>
         </select>
       </div>
@@ -328,6 +332,37 @@ const errorClass = "field-error text-red-600 text-base mt-2 hidden";
         if (field(name).getAttribute("aria-invalid") === "true") validate();
       })
     );
+
+    const typeQuote = document.getElementById("typeQuote") as HTMLInputElement;
+    const serviceSelect = field("service") as unknown as HTMLSelectElement;
+
+    /* Open the form in quote mode, optionally with a service preselected.
+       Used by every "quote" button: links to #quote or #quote-<service-slug> */
+    const openQuote = (hash: string) => {
+      typeQuote.checked = true;
+      typeQuote.dispatchEvent(new Event("change"));
+      const slug = hash.replace(/^#quote-?/, "");
+      const option = [...serviceSelect.options].find((o) => o.dataset.slug === slug);
+      if (option) serviceSelect.value = option.value;
+      form.scrollIntoView({ behavior: "smooth", block: "start" });
+      field("name").focus({ preventScroll: true });
+    };
+
+    if (location.hash.startsWith("#quote")) {
+      // Wait for the page layout (images, fonts) before scrolling to the form
+      window.addEventListener("load", () => openQuote(location.hash), { once: true });
+      if (document.readyState === "complete") openQuote(location.hash);
+    }
+
+    /* Quote links ("/#quote", "/fr/#quote-seo"...): stay on this page when it
+       already has the form, instead of going back to the home page */
+    document.addEventListener("click", (e) => {
+      const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href*="#quote"]');
+      if (!link) return;
+      e.preventDefault();
+      history.replaceState(null, "", link.hash);
+      openQuote(link.hash);
+    });
 
     /* Toggle quote fields and prefill the message */
     form.querySelectorAll<HTMLInputElement>("input[name=type]").forEach((radio) =>
