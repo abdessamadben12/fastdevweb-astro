@@ -1,0 +1,8 @@
+// Cloudflare Workers config: serves the static Astro build (dist/) as assets, no server code.
+{
+  "name": "fastdevweb-astro",
+  "compatibility_date": "2026-10-19",
+  "assets": {
+    "directory": "./dist"
+  }
+}
