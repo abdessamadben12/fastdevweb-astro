@@ -9,6 +9,7 @@ import MainLayout from "../layouts/MainLayout.astro";
 import "../styles/globals.css";
 
 import { getServices } from "../data/services";
+import { formatPrice, getPacks } from "../data/packs";
 
 const lang = getLang(Astro.url);
 const ui = useTranslations(lang);
@@ -24,11 +25,14 @@ const services = getServices(lang).map((service, i) => ({
   link: localizePath(`/services/${service.slug}`, lang),
 }));
 
-const plans = [
-  { name: "Starter", price: "$490", features: t.plans[0] },
-  { name: "Business", price: "$1,490", features: t.plans[1], featured: true },
-  { name: "Premium", price: t.custom, features: t.plans[2] },
-];
+/* Same packs and prices as the /devis landing page (src/data/packs.ts) */
+const quoteHref = localizePath("/devis", lang);
+const plans = getPacks(lang).map((pack) => ({
+  name: pack.name,
+  price: formatPrice(pack, lang),
+  features: pack.features,
+  featured: pack.featured,
+}));
 ---
 
 <MainLayout
@@ -102,7 +106,7 @@ const plans = [
                 </ul>
               </div>
               <a
-                href={contactHref}
+                href={quoteHref}
                 class={`text-center ${plan.featured ? "btn-tertiary" : "btn-primary"}`}
               >
                 {t.getStarted}

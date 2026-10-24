@@ -7,6 +7,13 @@ import { abs } from "../utils/seo";
 // Pass the contents to create SEO for the page
 const { title, description, image, frontmatter, robots, ogType, jsonLd } =
   Astro.props;
+
+/* Meta Pixel "FastDevWeb Site"; PUBLIC_META_PIXEL_ID in .env overrides it, "off" disables it */
+const pixelEnv = (import.meta.env.PUBLIC_META_PIXEL_ID ?? "").trim();
+const pixelId = pixelEnv === "off" ? "" : (pixelEnv || "2361344844703433").replace(/\D/g, "");
+/* Google Analytics 4 (gtag.js); PUBLIC_GA_ID in .env overrides it, "off" disables it */
+const gaEnv = (import.meta.env.PUBLIC_GA_ID ?? "").trim();
+const gaId = gaEnv === "off" ? "" : gaEnv || "G-GY5HH1XCMH";
 ---
 
 <head>
@@ -35,6 +42,17 @@ const { title, description, image, frontmatter, robots, ogType, jsonLd } =
     type="font/woff2"
     crossorigin
   />
+
+  <!-- Google tag (gtag.js) -->
+  {gaId && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>}
+  {
+    gaId && (
+      <script
+        is:inline
+        set:html={`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`}
+      />
+    )
+  }
 
   <title>{title}</title>
   <meta name="description" content={description} />
@@ -65,4 +83,21 @@ const { title, description, image, frontmatter, robots, ogType, jsonLd } =
     hreflang="x-default"
     href={abs(switchLangPath(Astro.url, defaultLang))}
   />
+
+  {
+    pixelId && (
+      <script
+        is:inline
+        data-pixel={pixelId}
+        set:html={`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${pixelId}');fbq('track','PageView');`}
+      />
+    )
+  }
+  {
+    pixelId && (
+      <noscript>
+        <img height="1" width="1" style="display:none" alt="" src={`https://www.facebook.com/tr?id=${pixelId}&ev=PageView&noscript=1`} />
+      </noscript>
+    )
+  }
 </head>

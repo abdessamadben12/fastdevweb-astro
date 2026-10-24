@@ -19,6 +19,8 @@ const entries: Entry[] = [
     priority: "0.9",
     changefreq: "monthly",
   })),
+  { path: "/tarifs/", priority: "0.9", changefreq: "monthly" },
+  { path: "/devis/", priority: "0.8", changefreq: "monthly" },
   { path: "/about/", priority: "0.7", changefreq: "monthly" },
   { path: "/blog/", priority: "0.7", changefreq: "weekly" },
   ...getPosts("en").map((p) => ({

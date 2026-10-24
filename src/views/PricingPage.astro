@@ -1,0 +1,307 @@
+---
+/*
+  /tarifs — pricing page: packs, maintenance, what every pack includes,
+  "cheap website vs FastDevWeb", pricing FAQ.
+  Prices come from src/data/packs.ts; every button opens /devis with the pack preselected.
+*/
+import Section from "../components/sections/Section.astro";
+import { formatPrice, getPacks, maintenance } from "../data/packs";
+import { getLang, localizePath } from "../i18n/utils";
+import MainLayout from "../layouts/MainLayout.astro";
+import { breadcrumbs, faqPage, type JsonLd } from "../utils/seo";
+import "../styles/globals.css";
+
+const lang = getLang(Astro.url);
+const packs = getPacks(lang);
+const quote = (pack?: string) => `${localizePath("/devis", lang)}${pack ? `?pack=${pack}` : ""}#devis-form`;
+
+const T = {
+  fr: {
+    metaTitle: "Tarifs création site web au Maroc dès 2 490 DH | FastDevWeb",
+    metaDescription:
+      "Nos tarifs : site Starter 2 490 DH, Pro 4 990 DH, sur mesure dès 8 900 DH. Prix clairs, paiement en 2 fois, maintenance 990 DH/an. Casablanca et tout le Maroc.",
+    crumbHome: "Accueil",
+    crumb: "Tarifs",
+    kicker: "Tarifs 2026",
+    h1a: "Des prix",
+    h1b: "clairs.",
+    h1c: "Pas de surprise.",
+    lead: "Trois packs pour démarrer, un tarif annuel pour la maintenance. Vous savez exactement ce que vous payez, et ce que vous obtenez.",
+    choose: "Demander un devis",
+    maintenance: "Maintenance",
+    perYear: "/ an",
+    payment: "Paiement en 2 fois : 50 % au démarrage, 50 % à la livraison.",
+    includedTitle: "Inclus dans tous les packs",
+    included: [
+      ["Adapté au mobile", "Testé sur téléphone, tablette et ordinateur."],
+      ["Site rapide", "Pages légères, chargement en quelques secondes."],
+      ["Bases du SEO", "Titres, descriptions et structure prêts pour Google."],
+      ["Contact en un clic", "Boutons WhatsApp, appel et formulaire."],
+      ["Certificat HTTPS", "Cadenas de sécurité dans le navigateur."],
+      ["Vous êtes propriétaire", "Le nom de domaine et le site sont à vous."],
+    ],
+    compareTitle: "Un site pas cher qui ne ramène pas de clients coûte plus cher.",
+    compareText: "Ce qui fait la différence entre une page en ligne et un site qui travaille pour vous.",
+    colCheap: "Site à bas prix",
+    colUs: "FastDevWeb",
+    rows: [
+      ["Visible sur Google", "Rarement", "SEO local + fiche Google"],
+      ["Rapide sur mobile", "Template lourd", "Site optimisé, testé sur téléphone"],
+      ["Bilingue français / arabe", "Non", "Oui (pack Pro)"],
+      ["Textes qui donnent envie d'appeler", "À faire vous-même", "Rédigés pour vous (pack Pro)"],
+      ["Après la livraison", "Plus de nouvelles", "Maintenance et suivi"],
+      ["Prix", "Caché ou « dès 500 DH »", "Prix clairs, affichés"],
+    ],
+    faqTitle: "Questions sur les tarifs",
+    faq: [
+      {
+        q: "Y a-t-il des frais cachés ?",
+        a: "Non. Le prix du pack comprend la création du site, le nom de domaine et l'hébergement la 1ʳᵉ année. Ensuite, la maintenance est à 990 DH par an, seulement si vous la souhaitez.",
+      },
+      {
+        q: "Comment se passe le paiement ?",
+        a: "En deux fois : 50 % au démarrage, 50 % à la livraison, quand le site vous convient.",
+      },
+      {
+        q: "Combien de temps pour avoir mon site ?",
+        a: "Le pack Starter est livré en 5 jours après réception de vos textes et photos. Pour les packs Pro et Sur mesure, le délai exact figure dans le devis.",
+      },
+      {
+        q: "Je ne sais pas quel pack choisir.",
+        a: "Remplissez le formulaire de devis en choisissant « Je ne sais pas encore » : nous vous conseillons le pack adapté à votre activité.",
+      },
+    ],
+    ctaTitle: "Prêt à avoir un site qui vous ramène des clients ?",
+    ctaText: "Devis gratuit, sans engagement.",
+    cta: "Demander mon devis gratuit",
+  },
+  en: {
+    metaTitle: "Website pricing in Morocco from 2,490 MAD | FastDevWeb",
+    metaDescription:
+      "Our prices: Starter website 2,490 MAD, Pro 4,990 MAD, custom from 8,900 MAD. Clear prices, pay in 2 instalments, maintenance 990 MAD/year.",
+    crumbHome: "Home",
+    crumb: "Pricing",
+    kicker: "2026 pricing",
+    h1a: "Clear",
+    h1b: "prices.",
+    h1c: "No surprises.",
+    lead: "Three packages to get started and one yearly fee for maintenance. You know exactly what you pay and what you get.",
+    choose: "Request a quote",
+    maintenance: "Maintenance",
+    perYear: "/ year",
+    payment: "Pay in 2 instalments: 50% at the start, 50% on delivery.",
+    includedTitle: "Included in every package",
+    included: [
+      ["Mobile-friendly", "Tested on phones, tablets and desktops."],
+      ["Fast website", "Lightweight pages that load in seconds."],
+      ["SEO basics", "Titles, descriptions and structure ready for Google."],
+      ["One-click contact", "WhatsApp, call and form buttons."],
+      ["HTTPS certificate", "The security padlock in the browser."],
+      ["You own it", "The domain name and the website are yours."],
+    ],
+    compareTitle: "A cheap website that brings no customers ends up costing more.",
+    compareText: "What separates a page online from a website that works for you.",
+    colCheap: "Cheap website",
+    colUs: "FastDevWeb",
+    rows: [
+      ["Visible on Google", "Rarely", "Local SEO + Google profile"],
+      ["Fast on mobile", "Heavy template", "Optimised, tested on phones"],
+      ["Bilingual French / Arabic", "No", "Yes (Pro package)"],
+      ["Copy that makes people call", "Do it yourself", "Written for you (Pro package)"],
+      ["After delivery", "No news", "Maintenance and follow-up"],
+      ["Price", "Hidden or “from 500 MAD”", "Clear, published prices"],
+    ],
+    faqTitle: "Pricing questions",
+    faq: [
+      {
+        q: "Are there hidden costs?",
+        a: "No. The package price covers the website, the domain name and hosting for the 1st year. After that, maintenance is 990 MAD per year, only if you want it.",
+      },
+      {
+        q: "How does payment work?",
+        a: "In two instalments: 50% at the start, 50% on delivery, once you are happy with the site.",
+      },
+      {
+        q: "How long until my website is ready?",
+        a: "The Starter package is delivered within 5 days once we have your texts and photos. For Pro and Custom, the quote gives the exact timeline.",
+      },
+      {
+        q: "I don't know which package to choose.",
+        a: "Fill in the quote form and pick “Not sure yet”: we will recommend the right package for your business.",
+      },
+    ],
+    ctaTitle: "Ready for a website that brings you customers?",
+    ctaText: "Free quote, no commitment.",
+    cta: "Get my free quote",
+  },
+}[lang];
+
+const path = localizePath("/tarifs", lang);
+/* Offers for rich results: one per pack, priced in MAD */
+const offers: JsonLd = {
+  "@type": "OfferCatalog",
+  name: T.crumb,
+  itemListElement: packs.map((p) => ({
+    "@type": "Offer",
+    name: p.name,
+    description: p.tagline,
+    price: String(p.price),
+    priceCurrency: "MAD",
+    url: new URL(quote(p.id), "https://fastdevweb.com").toString(),
+  })),
+};
+const jsonLd = [
+  offers,
+  faqPage(T.faq),
+  breadcrumbs([
+    { name: T.crumbHome, path: localizePath("/", lang) },
+    { name: T.crumb, path },
+  ]),
+];
+---
+
+<MainLayout title={T.metaTitle} description={T.metaDescription} jsonLd={jsonLd}>
+  <!-- Hero -->
+  <Section id="tarifs-hero">
+    <div class="mt-[130px] mb-[40px] lg:mt-[170px] lg:mb-[70px] flex flex-col gap-7 lg:w-[75%]">
+      <span class="text-base font-medium tracking-wide uppercase">{T.kicker}</span>
+      <h1>
+        {T.h1a} <span class="greenhead">{T.h1b}</span>
+        {T.h1c}
+      </h1>
+      <p class="text-[1.15rem] max-w-[680px]">{T.lead}</p>
+    </div>
+  </Section>
+
+  <!-- Packs -->
+  <Section id="packs">
+    <div class="mb-[64px] lg:mb-[120px]">
+      <div class="grid lg:grid-cols-3 gap-8">
+        {
+          packs.map((p) => (
+            <article
+              class={`flex flex-col gap-6 p-[28px] sm:p-[40px] rounded-[45px] border border-dark shadow-[0px_5px_0px_#191a23] ${p.featured ? "bg-green" : "bg-white"}`}
+            >
+              <div class="flex items-center justify-between gap-3">
+                <h2 class="text-[1.5rem]">{p.name}</h2>
+                <span class={`text-sm font-medium rounded-full px-3 py-1 ${p.featured ? "bg-dark text-green" : "bg-[#F3F3F3] border border-dark/20"}`}>{p.badge}</span>
+              </div>
+              <p class="text-base -mt-3">{p.tagline}</p>
+              <p class="text-[2.6rem] font-medium leading-none">{formatPrice(p, lang)}</p>
+              <ul class="flex flex-col gap-3 text-base">
+                {p.features.map((f) => (
+                  <li class="flex items-start gap-3">
+                    <svg aria-hidden="true" class="w-5 h-5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="#191a23" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"></path></svg>
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <a href={quote(p.id)} class={`mt-auto text-center ${p.featured ? "btn-primary" : "btn-secondary"}`}>
+                {T.choose}
+              </a>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center justify-between gap-4 px-[40px] py-6 rounded-[30px] bg-[#F3F3F3] border border-dark">
+        <div class="flex flex-col gap-1 flex-[1_1_360px]">
+          <span class="font-medium">{T.maintenance}</span>
+          <span class="text-base">{maintenance[lang]}</span>
+        </div>
+        <span class="text-[1.6rem] font-medium">
+          {formatPrice({ price: maintenance.price }, lang)} <span class="text-base">{T.perYear}</span>
+        </span>
+      </div>
+      <p class="mt-6 text-base text-center">{T.payment}</p>
+    </div>
+  </Section>
+
+  <!-- Included everywhere -->
+  <Section id="inclus">
+    <div class="mb-[64px] lg:mb-[120px]">
+      <h2 class="greenhead w-fit mb-8 lg:mb-12">{T.includedTitle}</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {
+          T.included.map(([title, text]) => (
+            <div class="flex gap-4 p-[30px] rounded-[30px] bg-dark text-white">
+              <svg aria-hidden="true" class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#b9ff66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"></path></svg>
+              <div class="flex flex-col gap-1">
+                <h3 class="text-[1.15rem]">{title}</h3>
+                <p class="text-base text-white/80">{text}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </Section>
+
+  <!-- Cheap website vs FastDevWeb -->
+  <Section id="comparatif">
+    <div class="mb-[64px] lg:mb-[120px]">
+      <div class="flex flex-col gap-5 mb-8 lg:mb-12 max-w-[820px]">
+        <h2>{T.compareTitle}</h2>
+        <p>{T.compareText}</p>
+      </div>
+      <div class="overflow-x-auto rounded-[30px] border border-dark shadow-[0px_5px_0px_#191a23]">
+        <table class="w-full min-w-[640px] text-left text-base border-collapse">
+          <thead>
+            <tr>
+              <th scope="col" class="p-5 bg-white"><span class="sr-only">—</span></th>
+              <th scope="col" class="p-5 bg-[#F3F3F3] font-medium">{T.colCheap}</th>
+              <th scope="col" class="p-5 bg-dark text-green font-medium">{T.colUs}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              T.rows.map(([label, cheap, us]) => (
+                <tr class="border-t border-dark/15">
+                  <th scope="row" class="p-5 font-medium bg-white">{label}</th>
+                  <td class="p-5 bg-[#F3F3F3] text-[#5a5c66]">{cheap}</td>
+                  <td class="p-5 bg-dark text-white">
+                    <span class="inline-flex items-start gap-2">
+                      <svg aria-hidden="true" class="w-5 h-5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="#b9ff66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"></path></svg>
+                      {us}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Section>
+
+  <!-- FAQ -->
+  <Section id="faq">
+    <div class="mb-[64px] lg:mb-[100px] max-w-[900px]">
+      <h2 class="mb-6 lg:mb-10">{T.faqTitle}</h2>
+      <div class="flex flex-col gap-4">
+        {
+          T.faq.map((item) => (
+            <details class="group rounded-[30px] border border-dark shadow-[0px_5px_0px_#191a23] bg-white px-8 py-6">
+              <summary class="cursor-pointer list-none flex justify-between items-center gap-6 font-medium">
+                {item.q}
+                <span aria-hidden="true" class="text-[1.6rem] leading-none transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <p class="mt-4">{item.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </Section>
+
+  <!-- Final call to action -->
+  <Section id="tarifs-cta">
+    <div class="mb-[72px] lg:mb-[140px] flex flex-col lg:flex-row lg:items-center justify-between gap-8 p-[40px] sm:p-[60px] rounded-[45px] bg-dark text-white">
+      <div class="flex flex-col gap-3">
+        <h2>{T.ctaTitle}</h2>
+        <p class="text-white/80">{T.ctaText}</p>
+      </div>
+      <a href={quote()} class="btn-tertiary text-center shrink-0">{T.cta}</a>
+    </div>
+  </Section>
+</MainLayout>

@@ -445,6 +445,14 @@ const errorClass = "field-error text-red-600 text-base mt-2 hidden";
       try {
         await send(data);
         writeStorage(COOLDOWN_KEY, Date.now());
+        /* Meta Pixel (when installed): a quote request from the contact form is a Lead */
+        const w = window as unknown as {
+          fbq?: (...args: unknown[]) => void;
+          gtag?: (...args: unknown[]) => void;
+        };
+        if (isQuote && w.fbq) w.fbq("track", "Lead", { content_name: String(data.get("service") ?? "") });
+        /* Google Analytics: quote = lead, simple message = contact */
+        w.gtag?.("event", isQuote ? "generate_lead" : "contact", { form: "contact", service: String(data.get("service") ?? "") });
         form.reset();
         quoteFields.classList.add("hidden");
         showStatus(text.success, "success");

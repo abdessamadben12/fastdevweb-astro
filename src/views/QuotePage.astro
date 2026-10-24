@@ -1,0 +1,611 @@
+---
+/*
+  /devis — landing page for the ads: packs, "cheap site vs FastDevWeb",
+  and a qualifying quote form.
+  The form is emailed by FormSubmit (PUBLIC_FORM_EMAIL / PUBLIC_FORM_CC in .env).
+  When the Meta Pixel is installed (PUBLIC_META_PIXEL_ID), a successful send fires:
+    - "Lead" for every real business request
+    - "QualifiedLead" (custom) when budget >= 2 500 DH and start within the month
+  Agencies / freelancers fire nothing, so Meta never learns to target competitors.
+*/
+import Section from "../components/sections/Section.astro";
+import { whatsappUrl } from "../data/contact";
+import { formatPrice, getPacks } from "../data/packs";
+import { getLang, localizePath } from "../i18n/utils";
+import MainLayout from "../layouts/MainLayout.astro";
+import { breadcrumbs } from "../utils/seo";
+import "../styles/globals.css";
+
+const lang = getLang(Astro.url);
+const packs = getPacks(lang);
+const formEmail = import.meta.env.PUBLIC_FORM_EMAIL ?? "";
+const formCc = import.meta.env.PUBLIC_FORM_CC ?? "";
+
+const T = {
+  fr: {
+    metaTitle: "Devis site web au Maroc dès 2 490 DH | FastDevWeb",
+    metaDescription:
+      "Site professionnel dès 2 490 DH, livré en 5 jours, visible sur Google. Prix clairs, paiement en 2 fois. Demandez votre devis gratuit à Casablanca.",
+    crumbHome: "Accueil",
+    crumb: "Devis",
+    kicker: "Création de site web · Maroc",
+    h1a: "Un site qui vous ramène",
+    h1b: "des clients.",
+    lead: "Pas juste une vitrine : un site rapide, visible sur Google et pensé pour faire sonner votre téléphone. Prix clairs, sans surprise.",
+    cta: "Demander mon devis gratuit",
+    seePricing: "Voir nos tarifs →",
+    trust: ["Livré en 5 jours (Starter)", "Paiement en 2 fois : 50 % / 50 %", "Devis gratuit, sans engagement"],
+    packsTitle: "Nos packs",
+    packsText: "Choisissez votre point de départ. On ajuste ensemble selon votre activité.",
+    choose: "Choisir ce pack",
+    maintenance: "Maintenance",
+    perYear: "/ an",
+    compareTitle: "Un site pas cher qui ne ramène pas de clients coûte plus cher.",
+    compareText: "Ce qui fait la différence entre une page en ligne et un site qui travaille pour vous.",
+    colCheap: "Site à bas prix",
+    colUs: "FastDevWeb",
+    rows: [
+      ["Visible sur Google", "Rarement", "SEO local + fiche Google"],
+      ["Rapide sur mobile", "Template lourd", "Site optimisé, testé sur téléphone"],
+      ["Bilingue français / arabe", "Non", "Oui (pack Pro)"],
+      ["Textes qui donnent envie d'appeler", "À faire vous-même", "Rédigés pour vous (pack Pro)"],
+      ["Après la livraison", "Plus de nouvelles", "Maintenance et suivi"],
+      ["Prix", "Caché ou « dès 500 DH »", "Prix clairs, affichés"],
+    ],
+    formTitle: "Votre devis gratuit",
+    formText: "5 questions rapides pour vous proposer le bon pack. Nous vous rappelons pour en parler.",
+    fName: "Nom et prénom",
+    fPhone: "Téléphone",
+    fPhoneHint: "Nous vous appelons ou écrivons sur WhatsApp.",
+    fEmail: "Email (facultatif)",
+    fCompany: "Nom de votre entreprise (facultatif)",
+    fProfile: "Vous êtes",
+    profiles: [
+      ["business", "Une entreprise ou un indépendant"],
+      ["agency", "Une agence web ou un freelance"],
+    ],
+    fActivity: "Votre activité",
+    activities: ["Artisan / services à domicile", "Commerce / boutique", "Restaurant / café", "Cabinet (médecin, avocat, comptable…)", "Immobilier", "Beauté / bien-être", "Éducation / formation", "Autre"],
+    fPack: "Le pack qui vous intéresse",
+    notSure: "Je ne sais pas encore",
+    fBudget: "Budget prévu",
+    budgets: [
+      ["lt2500", "Moins de 2 500 DH"],
+      ["2500-5000", "2 500 – 5 000 DH"],
+      ["5000-10000", "5 000 – 10 000 DH"],
+      ["gt10000", "Plus de 10 000 DH"],
+    ],
+    fWhen: "Quand voulez-vous démarrer ?",
+    whens: [
+      ["week", "Cette semaine"],
+      ["month", "Ce mois-ci"],
+      ["later", "Je me renseigne"],
+    ],
+    fSite: "Avez-vous déjà un site ?",
+    sites: [
+      ["no", "Non"],
+      ["yes", "Oui, à refaire"],
+    ],
+    fMessage: "Votre projet en une phrase (facultatif)",
+    select: "Choisir…",
+    send: "Envoyer ma demande",
+    sending: "Envoi en cours…",
+    success: "Merci ! Votre demande est bien envoyée. Nous vous recontactons très vite.",
+    successAgency:
+      "Merci ! Pour les partenariats entre agences, écrivez-nous plutôt à contact@fastdevweb.com.",
+    error: "L'envoi n'a pas marché. Réessayez ou écrivez-nous sur WhatsApp.",
+    whatsapp: "Écrire sur WhatsApp →",
+    errors: {
+      fix: "Vérifiez les champs en rouge.",
+      name: "Indiquez votre nom (2 caractères minimum).",
+      phone: "Numéro invalide. Exemple : 06 12 34 56 78 ou +212 6 12 34 56 78.",
+      email: "Adresse email invalide.",
+      required: "Choisissez une réponse.",
+      notConfigured: "Formulaire pas encore configuré. Écrivez-nous sur WhatsApp.",
+      offline: "Pas de connexion internet.",
+      cooldown: "Votre demande vient d'être envoyée. Patientez une minute avant d'en renvoyer une.",
+    },
+    privacy: "Vos informations servent uniquement à vous recontacter pour votre devis.",
+    faqTitle: "Questions fréquentes",
+    faq: [
+      {
+        q: "Combien de temps pour avoir mon site ?",
+        a: "Le pack Starter est livré en 5 jours après réception de vos textes et photos. Les packs Pro et Sur mesure dépendent du nombre de pages : on vous donne le délai exact dans le devis.",
+      },
+      {
+        q: "Comment se passe le paiement ?",
+        a: "En deux fois : 50 % au démarrage, 50 % à la livraison, quand le site vous convient.",
+      },
+      {
+        q: "Est-ce que mon site sera visible sur Google ?",
+        a: "Oui. Chaque site est construit pour le référencement, avec une fiche Google Business. Le pack Pro ajoute le SEO local pour votre ville et votre métier.",
+      },
+    ],
+  },
+  en: {
+    metaTitle: "Website quote in Morocco from 2,490 MAD | FastDevWeb",
+    metaDescription:
+      "A professional website from 2,490 MAD, delivered in 5 days, visible on Google. Clear prices, pay in 2 instalments. Get your free quote.",
+    crumbHome: "Home",
+    crumb: "Quote",
+    kicker: "Website design · Morocco",
+    h1a: "A website that brings you",
+    h1b: "customers.",
+    lead: "Not just a showcase: a fast website, visible on Google and built to make your phone ring. Clear prices, no surprises.",
+    cta: "Get my free quote",
+    seePricing: "See our pricing →",
+    trust: ["Delivered in 5 days (Starter)", "Pay in 2 instalments: 50% / 50%", "Free quote, no commitment"],
+    packsTitle: "Our packages",
+    packsText: "Pick your starting point. We adjust it together to your business.",
+    choose: "Choose this package",
+    maintenance: "Maintenance",
+    perYear: "/ year",
+    compareTitle: "A cheap website that brings no customers ends up costing more.",
+    compareText: "What separates a page online from a website that works for you.",
+    colCheap: "Cheap website",
+    colUs: "FastDevWeb",
+    rows: [
+      ["Visible on Google", "Rarely", "Local SEO + Google profile"],
+      ["Fast on mobile", "Heavy template", "Optimised, tested on phones"],
+      ["Bilingual French / Arabic", "No", "Yes (Pro package)"],
+      ["Copy that makes people call", "Do it yourself", "Written for you (Pro package)"],
+      ["After delivery", "No news", "Maintenance and follow-up"],
+      ["Price", "Hidden or “from 500 MAD”", "Clear, published prices"],
+    ],
+    formTitle: "Your free quote",
+    formText: "5 quick questions so we can suggest the right package. We'll call you to discuss it.",
+    fName: "Full name",
+    fPhone: "Phone",
+    fPhoneHint: "We'll call you or message you on WhatsApp.",
+    fEmail: "Email (optional)",
+    fCompany: "Company name (optional)",
+    fProfile: "You are",
+    profiles: [
+      ["business", "A business or self-employed"],
+      ["agency", "A web agency or a freelancer"],
+    ],
+    fActivity: "Your business",
+    activities: ["Trades / home services", "Shop / retail", "Restaurant / café", "Practice (doctor, lawyer, accountant…)", "Real estate", "Beauty / wellness", "Education / training", "Other"],
+    fPack: "Package you're interested in",
+    notSure: "Not sure yet",
+    fBudget: "Planned budget",
+    budgets: [
+      ["lt2500", "Under 2,500 MAD"],
+      ["2500-5000", "2,500 – 5,000 MAD"],
+      ["5000-10000", "5,000 – 10,000 MAD"],
+      ["gt10000", "Over 10,000 MAD"],
+    ],
+    fWhen: "When do you want to start?",
+    whens: [
+      ["week", "This week"],
+      ["month", "This month"],
+      ["later", "Just looking"],
+    ],
+    fSite: "Do you already have a website?",
+    sites: [
+      ["no", "No"],
+      ["yes", "Yes, to be redone"],
+    ],
+    fMessage: "Your project in one sentence (optional)",
+    select: "Choose…",
+    send: "Send my request",
+    sending: "Sending…",
+    success: "Thank you! Your request has been sent. We'll get back to you very soon.",
+    successAgency: "Thank you! For agency partnerships, please email contact@fastdevweb.com.",
+    error: "Sending failed. Try again or message us on WhatsApp.",
+    whatsapp: "Message us on WhatsApp →",
+    errors: {
+      fix: "Please check the fields in red.",
+      name: "Enter your name (at least 2 characters).",
+      phone: "Invalid number. Example: +212 6 12 34 56 78.",
+      email: "Invalid email address.",
+      required: "Please choose an answer.",
+      notConfigured: "Form not configured yet. Message us on WhatsApp.",
+      offline: "No internet connection.",
+      cooldown: "Your request was just sent. Please wait a minute before sending another one.",
+    },
+    privacy: "Your details are only used to contact you about your quote.",
+    faqTitle: "FAQ",
+    faq: [
+      {
+        q: "How long until my website is ready?",
+        a: "The Starter package is delivered within 5 days once we have your texts and photos. Pro and Custom depend on the number of pages: the quote gives you the exact timeline.",
+      },
+      {
+        q: "How does payment work?",
+        a: "In two instalments: 50% at the start, 50% on delivery, once you are happy with the site.",
+      },
+      {
+        q: "Will my website be visible on Google?",
+        a: "Yes. Every site is built for search, with a Google Business Profile. The Pro package adds local SEO for your city and trade.",
+      },
+    ],
+  },
+}[lang];
+
+const path = localizePath("/devis", lang);
+const jsonLd = [
+  breadcrumbs([
+    { name: T.crumbHome, path: localizePath("/", lang) },
+    { name: T.crumb, path },
+  ]),
+];
+
+const input =
+  "w-full px-[22px] py-[16px] border border-black rounded-[14px] text-black outline-none bg-white focus:border-2 aria-[invalid=true]:border-red-600 aria-[invalid=true]:border-2";
+const err = "field-error text-red-600 text-base mt-2 hidden";
+const legend = "block text-black mb-3 font-medium";
+const chip =
+  "inline-block cursor-pointer rounded-[14px] border border-black px-4 py-3 text-base bg-white peer-checked:bg-green peer-checked:border-2 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 transition-colors";
+---
+
+<MainLayout title={T.metaTitle} description={T.metaDescription} jsonLd={jsonLd}>
+  <!-- Hero -->
+  <Section id="devis-hero">
+    <div class="mt-[130px] mb-[48px] lg:mt-[170px] lg:mb-[90px] grid lg:grid-cols-[1.25fr_1fr] gap-12 items-center">
+      <div class="flex flex-col gap-7">
+        <span class="text-base font-medium tracking-wide uppercase">{T.kicker}</span>
+        <h1>
+          {T.h1a} <span class="greenhead">{T.h1b}</span>
+        </h1>
+        <p class="text-[1.15rem] max-w-[620px]">{T.lead}</p>
+        <a href="#devis-form" class="btn-primary w-full md:w-fit text-center">{T.cta}</a>
+      </div>
+      <ul class="flex flex-col gap-4 p-[40px] rounded-[45px] bg-dark text-white border border-dark shadow-[0px_5px_0px_#191a23]">
+        {
+          T.trust.map((item) => (
+            <li class="flex items-start gap-4">
+              <svg aria-hidden="true" class="w-7 h-7 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="#b9ff66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"></path></svg>
+              <span>{item}</span>
+            </li>
+          ))
+        }
+        <li class="pt-4 mt-2 border-t border-white/20">
+          <a href={localizePath("/tarifs", lang)} class="underline font-medium text-green">{T.seePricing}</a>
+        </li>
+      </ul>
+    </div>
+  </Section>
+
+  <!-- Qualifying form -->
+  <Section id="devis">
+    <div class="mb-[64px] lg:mb-[120px] grid lg:grid-cols-[1fr_1.4fr] gap-8 lg:gap-12 p-[20px] sm:p-[60px] bg-[#F3F3F3] rounded-[45px]">
+      <div class="flex flex-col gap-6">
+        <h2 class="greenhead w-fit">{T.formTitle}</h2>
+        <p>{T.formText}</p>
+        <a href={whatsappUrl(lang === "fr" ? "Bonjour FastDevWeb, je voudrais un devis pour un site web." : "Hello FastDevWeb, I'd like a quote for a website.")} target="_blank" rel="noopener" class="underline font-medium w-fit">{T.whatsapp}</a>
+        <p class="text-base text-[#5a5c66]">{T.privacy}</p>
+      </div>
+
+      <form
+        id="devis-form"
+        novalidate
+        style="scroll-margin-top: 140px"
+        action={formEmail ? `https://formsubmit.co/ajax/${formEmail}` : ""}
+        method="POST"
+        data-cc={formCc}
+        data-lang={lang}
+        data-t={JSON.stringify({ sending: T.sending, success: T.success, successAgency: T.successAgency, error: T.error, errors: T.errors })}
+        class="flex flex-col gap-6 bg-white rounded-[30px] p-6 sm:p-10"
+      >
+        <!-- Anti-spam: hidden field bots fill in -->
+        <div class="hidden" aria-hidden="true">
+          <label>Ne pas remplir <input type="text" name="_honey" tabindex="-1" autocomplete="off" /></label>
+        </div>
+
+        <fieldset>
+          <legend class={legend}>{T.fProfile}*</legend>
+          <div class="flex flex-wrap gap-3" data-group="profile">
+            {T.profiles.map(([value, label], i) => (
+              <label class="relative">
+                <input type="radio" name="profile" value={value} class="peer sr-only" required checked={i === 0} />
+                <span class={chip}>{label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div class="grid sm:grid-cols-2 gap-5">
+          <div>
+            <label for="q-name" class={legend}>{T.fName}*</label>
+            <input id="q-name" name="name" type="text" required minlength="2" maxlength="100" autocomplete="name" aria-describedby="q-name-error" class={input} />
+            <p id="q-name-error" class={err}></p>
+          </div>
+          <div>
+            <label for="q-phone" class={legend}>{T.fPhone}*</label>
+            <input id="q-phone" name="phone" type="tel" required inputmode="tel" maxlength="30" autocomplete="tel" placeholder="06 12 34 56 78" aria-describedby="q-phone-hint q-phone-error" class={input} />
+            <p id="q-phone-hint" class="text-sm text-[#5a5c66] mt-2">{T.fPhoneHint}</p>
+            <p id="q-phone-error" class={err}></p>
+          </div>
+          <div>
+            <label for="q-email" class={legend}>{T.fEmail}</label>
+            <input id="q-email" name="email" type="email" maxlength="254" autocomplete="email" aria-describedby="q-email-error" class={input} />
+            <p id="q-email-error" class={err}></p>
+          </div>
+          <div>
+            <label for="q-company" class={legend}>{T.fCompany}</label>
+            <input id="q-company" name="company" type="text" maxlength="100" autocomplete="organization" class={input} />
+          </div>
+        </div>
+
+        <div data-business-only>
+          <label for="q-activity" class={legend}>{T.fActivity}*</label>
+          <select id="q-activity" name="activity" required aria-describedby="q-activity-error" class={input}>
+            <option value="">{T.select}</option>
+            {T.activities.map((a) => <option>{a}</option>)}
+          </select>
+          <p id="q-activity-error" class={err}></p>
+        </div>
+
+        <fieldset data-business-only>
+          <legend class={legend}>{T.fPack}*</legend>
+          <div class="flex flex-wrap gap-3" data-group="pack">
+            {packs.map((p) => (
+              <label class="relative">
+                <input type="radio" name="pack" value={p.id} data-label={`${p.name} (${formatPrice(p, lang)})`} class="peer sr-only" />
+                <span class={chip}>{p.name} · {formatPrice(p, lang)}</span>
+              </label>
+            ))}
+            <label class="relative">
+              <input type="radio" name="pack" value="unsure" data-label={T.notSure} class="peer sr-only" />
+              <span class={chip}>{T.notSure}</span>
+            </label>
+          </div>
+          <p id="q-pack-error" class={err}></p>
+        </fieldset>
+
+        <div class="grid sm:grid-cols-2 gap-5" data-business-only>
+          <div>
+            <label for="q-budget" class={legend}>{T.fBudget}*</label>
+            <select id="q-budget" name="budget" required aria-describedby="q-budget-error" class={input}>
+              <option value="">{T.select}</option>
+              {T.budgets.map(([value, label]) => <option value={value}>{label}</option>)}
+            </select>
+            <p id="q-budget-error" class={err}></p>
+          </div>
+          <div>
+            <label for="q-when" class={legend}>{T.fWhen}*</label>
+            <select id="q-when" name="when" required aria-describedby="q-when-error" class={input}>
+              <option value="">{T.select}</option>
+              {T.whens.map(([value, label]) => <option value={value}>{label}</option>)}
+            </select>
+            <p id="q-when-error" class={err}></p>
+          </div>
+        </div>
+
+        <fieldset data-business-only>
+          <legend class={legend}>{T.fSite}</legend>
+          <div class="flex flex-wrap gap-3">
+            {T.sites.map(([value, label]) => (
+              <label class="relative">
+                <input type="radio" name="hasSite" value={value} class="peer sr-only" />
+                <span class={chip}>{label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div>
+          <label for="q-message" class={legend}>{T.fMessage}</label>
+          <textarea id="q-message" name="message" rows="3" maxlength="2000" class={input}></textarea>
+        </div>
+
+        <div id="q-status" class="hidden text-base" aria-live="polite">
+          <p id="q-status-text"></p>
+          <a id="q-fallback" href={whatsappUrl()} target="_blank" rel="noopener" class="hidden underline font-medium mt-2">{T.whatsapp}</a>
+        </div>
+
+        <button type="submit" class="btn-primary w-full disabled:opacity-60">{T.send}</button>
+      </form>
+    </div>
+  </Section>
+
+</MainLayout>
+
+<script>
+  declare global {
+    interface Window {
+      fbq?: (...args: unknown[]) => void;
+      gtag?: (...args: unknown[]) => void;
+    }
+  }
+
+  const TIMEOUT_MS = 15000;
+  const COOLDOWN_MS = 60000;
+  const COOLDOWN_KEY = "fdw-devis-sent";
+  /* Moroccan mobile/landline (06, 07, 05, +212…) or any international +number */
+  const MA_PHONE = /^(?:\+212|00212|0)[5-7]\d{8}$/;
+  const INTL_PHONE = /^\+\d{8,15}$/;
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  /* Budget value used for the Pixel (MAD) */
+  const BUDGET_VALUE: Record<string, number> = { lt2500: 1500, "2500-5000": 3500, "5000-10000": 7500, gt10000: 12000 };
+
+  const store = {
+    get: (k: string) => {
+      try { return Number(sessionStorage.getItem(k)) || 0; } catch { return 0; }
+    },
+    set: (k: string, v: number) => {
+      try { sessionStorage.setItem(k, String(v)); } catch { /* private mode */ }
+    },
+  };
+
+  function setup() {
+    const form = document.getElementById("devis-form") as HTMLFormElement | null;
+    if (!form || form.dataset.ready) return;
+    form.dataset.ready = "1";
+    const t = JSON.parse(form.dataset.t ?? "{}");
+    const startedAt = Date.now();
+    const status = document.getElementById("q-status") as HTMLDivElement;
+    const statusText = document.getElementById("q-status-text") as HTMLParagraphElement;
+    const fallback = document.getElementById("q-fallback") as HTMLAnchorElement;
+    const submit = form.querySelector("button[type=submit]") as HTMLButtonElement;
+    const businessOnly = [...form.querySelectorAll<HTMLElement>("[data-business-only]")];
+
+    const val = (name: string) => {
+      const el = form.elements.namedItem(name);
+      if (el instanceof RadioNodeList) return el.value;
+      return ((el as HTMLInputElement | null)?.value ?? "").trim();
+    };
+    const isAgency = () => val("profile") === "agency";
+
+    const show = (msg: string, kind: "info" | "success" | "error") => {
+      statusText.textContent = msg;
+      status.classList.remove("hidden", "text-red-600", "greenhead");
+      status.classList.add(kind === "error" ? "text-red-600" : "greenhead");
+      status.setAttribute("role", kind === "error" ? "alert" : "status");
+      fallback.classList.toggle("hidden", kind !== "error");
+      fallback.classList.toggle("block", kind === "error");
+    };
+
+    const setError = (id: string, msg: string | null) => {
+      const el = document.getElementById(`q-${id}`);
+      el?.setAttribute("aria-invalid", msg ? "true" : "false");
+      const p = document.getElementById(`q-${id}-error`);
+      if (p) {
+        p.textContent = msg ?? "";
+        p.classList.toggle("hidden", !msg);
+      }
+    };
+
+    const normalizePhone = (raw: string) => raw.replace(/[\s().-]/g, "");
+
+    const validate = () => {
+      const phone = normalizePhone(val("phone"));
+      const checks: [string, boolean, string][] = [
+        ["name", val("name").length >= 2, t.errors.name],
+        ["phone", MA_PHONE.test(phone) || INTL_PHONE.test(phone), t.errors.phone],
+        ["email", !val("email") || EMAIL.test(val("email")), t.errors.email],
+      ];
+      if (!isAgency()) {
+        checks.push(
+          ["activity", !!val("activity"), t.errors.required],
+          ["pack", !!val("pack"), t.errors.required],
+          ["budget", !!val("budget"), t.errors.required],
+          ["when", !!val("when"), t.errors.required]
+        );
+      }
+      checks.forEach(([id, ok, msg]) => setError(id, ok ? null : msg));
+      return checks.filter(([, ok]) => !ok).map(([id]) => id);
+    };
+
+    /* Agencies / freelancers: shorter form */
+    const toggleProfile = () => businessOnly.forEach((el) => el.classList.toggle("hidden", isAgency()));
+    form.querySelectorAll<HTMLInputElement>("input[name=profile]").forEach((r) => r.addEventListener("change", toggleProfile));
+    toggleProfile();
+
+    /* /devis?pack=pro (links from the pricing page) preselects the pack */
+    const wanted = new URLSearchParams(location.search).get("pack");
+    const preset = wanted && form.querySelector<HTMLInputElement>(`input[name=pack][value="${CSS.escape(wanted)}"]`);
+    if (preset) preset.checked = true;
+
+    /* "Choose this package" buttons preselect the pack */
+    document.querySelectorAll<HTMLAnchorElement>("[data-pick-pack]").forEach((a) =>
+      a.addEventListener("click", () => {
+        const radio = form.querySelector<HTMLInputElement>(`input[name=pack][value="${a.dataset.pickPack}"]`);
+        if (radio) radio.checked = true;
+        setError("pack", null);
+      })
+    );
+
+    form.querySelectorAll("input, select, textarea").forEach((el) =>
+      el.addEventListener("change", () => {
+        if (form.querySelector("[aria-invalid=true]")) validate();
+      })
+    );
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (submit.disabled) return;
+      const invalid = validate();
+      if (invalid.length) {
+        show(t.errors.fix, "error");
+        (document.getElementById(`q-${invalid[0]}`) ?? form.querySelector(`[data-group=${invalid[0]}] input`))?.focus?.();
+        return;
+      }
+      if (Date.now() - store.get(COOLDOWN_KEY) < COOLDOWN_MS) return show(t.errors.cooldown, "error");
+
+      const data = new FormData(form);
+      /* Bots: hidden field filled, or form sent in under 3 seconds */
+      if (data.get("_honey") || Date.now() - startedAt < 3000) return show(t.success, "success");
+      if (!form.getAttribute("action")) return show(t.errors.notConfigured, "error");
+      if (!navigator.onLine) return show(t.errors.offline, "error");
+
+      const agency = isAgency();
+      const budget = val("budget");
+      const when = val("when");
+      const qualified = !agency && ["2500-5000", "5000-10000", "gt10000"].includes(budget) && ["week", "month"].includes(when);
+      const label = (name: string) => {
+        const el = form.elements.namedItem(name);
+        if (el instanceof RadioNodeList) {
+          const checked = [...el].find((r) => (r as HTMLInputElement).checked) as HTMLInputElement | undefined;
+          return checked?.dataset.label ?? checked?.nextElementSibling?.textContent?.trim() ?? "";
+        }
+        const sel = el as HTMLSelectElement | null;
+        return sel?.selectedOptions?.[0]?.textContent?.trim() ?? "";
+      };
+      const tag = agency ? "Agence/Freelance" : qualified ? "✅ QUALIFIÉ" : "À vérifier";
+
+      const body = new FormData();
+      body.set("Qualification", tag);
+      body.set("Nom", val("name"));
+      body.set("Téléphone", normalizePhone(val("phone")));
+      if (val("email")) body.set("email", val("email"));
+      if (val("company")) body.set("Entreprise", val("company"));
+      body.set("Profil", label("profile"));
+      if (!agency) {
+        body.set("Activité", label("activity"));
+        body.set("Pack", label("pack"));
+        body.set("Budget", label("budget"));
+        body.set("Démarrage", label("when"));
+        if (val("hasSite")) body.set("Site actuel", label("hasSite"));
+      }
+      if (val("message")) body.set("Message", val("message"));
+      body.set("Page", location.href);
+      body.set("_subject", `[Devis ${tag}] ${val("name")}${agency ? "" : ` · ${label("pack")} · ${label("budget")}`}`);
+      if (val("email")) body.set("_replyto", val("email"));
+      body.set("_template", "table");
+      body.set("_captcha", "false");
+      if (form.dataset.cc) body.set("_cc", form.dataset.cc);
+
+      submit.disabled = true;
+      submit.setAttribute("aria-busy", "true");
+      show(t.sending, "info");
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+      try {
+        const res = await fetch(form.action, { method: "POST", headers: { Accept: "application/json" }, body, signal: controller.signal });
+        const result = await res.json().catch(() => ({}) as Record<string, unknown>);
+        if (!res.ok || String(result.success) !== "true") throw new Error(String(result.message ?? res.status));
+
+        store.set(COOLDOWN_KEY, Date.now());
+        /* Meta Pixel: only real business requests teach the ads algorithm */
+        if (!agency && window.fbq) {
+          const params = { content_name: val("pack"), value: BUDGET_VALUE[budget] ?? 0, currency: "MAD" };
+          window.fbq("track", "Lead", params);
+          if (qualified) window.fbq("trackCustom", "QualifiedLead", params);
+        }
+        /* Google Analytics: a lead event, flagged qualified / agency */
+        window.gtag?.("event", "generate_lead", {
+          form: "devis",
+          lead_type: agency ? "agency" : qualified ? "qualified" : "to_check",
+          pack: val("pack") || "none",
+          value: agency ? 0 : BUDGET_VALUE[budget] ?? 0,
+          currency: "MAD",
+        });
+        form.reset();
+        toggleProfile();
+        show(agency ? t.successAgency : t.success, "success");
+      } catch (error) {
+        console.error("[devis form]", error);
+        show(t.error, "error");
+      } finally {
+        clearTimeout(timer);
+        submit.disabled = false;
+        submit.removeAttribute("aria-busy");
+      }
+    });
+  }
+
+  setup();
+  document.addEventListener("astro:after-swap", setup);
+</script>

@@ -124,3 +124,19 @@
     }
   }
 }
+
+/*
+  Phones: the desktop spacing between sections (100-180px) leaves big empty
+  gaps on small screens. Same classes, roughly halved below 768px.
+*/
+@media (max-width: 767px) {
+  .mt-\[180px\], .mt-\[160px\] { margin-top: 128px !important; }
+  .mt-\[140px\], .mt-\[135px\], .mt-\[123px\] { margin-top: 64px !important; }
+  .mt-\[100px\], .mt-\[84px\] { margin-top: 48px !important; }
+  .mt-\[66px\], .mt-\[60px\] { margin-top: 36px !important; }
+  .mb-\[163px\], .mb-\[150px\], .mb-\[140px\], .mb-\[124px\] { margin-bottom: 64px !important; }
+  .mb-\[100px\], .mb-\[68px\] { margin-bottom: 44px !important; }
+  .mb-\[60px\] { margin-bottom: 32px !important; }
+  .py-\[60px\] { padding-top: 32px !important; padding-bottom: 32px !important; }
+  .pb-\[60px\] { padding-bottom: 32px !important; }
+}
