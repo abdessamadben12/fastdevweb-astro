@@ -14,8 +14,11 @@ import socialHero from "../assets/services/social-media-hero.jpg";
 import socialIcon from "../assets/services/social-media-icon.png";
 import hostHero from "../assets/services/maintenance-hosting-hero.jpg";
 import hostIcon from "../assets/services/maintenance-hosting-icon.png";
+import standHero from "../assets/services/exhibition-stands-hero.jpg";
+import standIcon from "../assets/services/exhibition-stands-icon.png";
 
-/* Visuals generated with ElevenLabs (GPT Image 2.5) in the FastDevWeb palette */
+/* Visuals generated with ElevenLabs (GPT Image 2.5) in the FastDevWeb palette;
+   exhibition stand visual rendered in 3D (three.js) in the same style */
 
 type ServiceText = {
   /* Two-line title, same shape as the service cards */
@@ -34,10 +37,11 @@ type ServiceEntry = {
   slug: string;
   hero: ImageMetadata;
   icon: ImageMetadata;
-  tech: string[];
+  /* Same list in every language, or one list per language */
+  tech: string[] | Record<Lang, string[]>;
 } & Record<Lang, ServiceText>;
 
-export type Service = Omit<ServiceEntry, Lang> & ServiceText;
+export type Service = Omit<ServiceEntry, Lang | "tech"> & ServiceText & { tech: string[] };
 
 const entries: ServiceEntry[] = [
   {
@@ -698,11 +702,117 @@ const entries: ServiceEntry[] = [
       ],
     },
   },
+  {
+    slug: "fabrication-stands",
+    hero: standHero,
+    icon: standIcon,
+    tech: {
+      fr: ["Conception 3D", "Bois & aluminium", "Impression grand format", "Éclairage LED", "Signalétique", "Montage & démontage"],
+      en: ["3D design", "Wood & aluminium", "Large-format printing", "LED lighting", "Signage", "Set-up & dismantling"],
+    },
+    en: {
+      title: ["Exhibition", "Stands"],
+      seoTitle: "Exhibition Stand Design & Build in Morocco | FastDevWeb",
+      seoDescription:
+        "Custom and modular exhibition stands in Casablanca and across Morocco: 3D design, build, printing, lighting, delivery, set-up and dismantling. Free quote.",
+      tagline: "A stand that stops visitors, and turns them into leads.",
+      intro:
+        "From the first 3D view to the last screw on show day, we design and build your exhibition stand: custom or modular, printed in your colours and ready for trade fairs, events and showrooms in Casablanca and across Morocco. Your stand, your website and your digital campaigns tell the same story.",
+      features: [
+        {
+          title: "3D design",
+          text: "We draw your stand in 3D from your floor plan and brand, so you see it before it is built.",
+        },
+        {
+          title: "Custom or modular",
+          text: "A one-off custom build for maximum impact, or a reusable modular stand for several events a year.",
+        },
+        {
+          title: "Printing & signage",
+          text: "Large-format prints, lightboxes, counters, roll-ups and brochures in your exact brand colours.",
+        },
+        {
+          title: "Turnkey on site",
+          text: "Delivery, set-up before the opening, follow-up during the show and dismantling at the end.",
+        },
+      ],
+      deliverables: [
+        "3D visuals of your stand",
+        "Build: walls, counter, furniture and storage",
+        "Large-format printing and signage",
+        "LED lighting and screens",
+        "Delivery, set-up and dismantling",
+      ],
+      faq: [
+        {
+          q: "When should I order my stand?",
+          a: "As soon as you know the event date and your stand size. The lead time depends on the size and materials, so contact us several weeks before the show.",
+        },
+        {
+          q: "Can the stand be reused for other events?",
+          a: "Yes. Modular stands are designed to be dismantled, stored and set up again in different sizes, which lowers the cost per event.",
+        },
+        {
+          q: "Do you work outside Casablanca?",
+          a: "Yes. We are based in Casablanca and can handle events in other Moroccan cities. Tell us the city and dates when you ask for a quote.",
+        },
+      ],
+    },
+    fr: {
+      title: ["Fabrication", "de stands"],
+      seoTitle: "Fabrication de stands au Maroc – Casablanca | FastDevWeb",
+      seoDescription:
+        "Conception et fabrication de stands d'exposition sur mesure ou modulables à Casablanca et partout au Maroc : 3D, impression, éclairage, montage et démontage. Devis gratuit.",
+      tagline: "Un stand qui arrête les visiteurs et les transforme en contacts.",
+      intro:
+        "De la première vue 3D au dernier réglage le jour du salon, nous concevons et fabriquons votre stand d'exposition : sur mesure ou modulable, imprimé à vos couleurs, prêt pour les salons, foires, événements et showrooms à Casablanca et partout au Maroc. Votre stand, votre site web et vos campagnes digitales racontent enfin la même histoire.",
+      features: [
+        {
+          title: "Conception 3D",
+          text: "Nous dessinons votre stand en 3D à partir du plan de votre emplacement et de votre identité visuelle : vous le voyez avant sa fabrication.",
+        },
+        {
+          title: "Sur mesure ou modulable",
+          text: "Un stand unique pour un maximum d'impact, ou un stand modulable réutilisable pour plusieurs événements dans l'année.",
+        },
+        {
+          title: "Impression & signalétique",
+          text: "Impressions grand format, caissons lumineux, comptoirs, roll-ups et supports imprimés aux couleurs exactes de votre marque.",
+        },
+        {
+          title: "Clé en main sur place",
+          text: "Livraison, montage avant l'ouverture, suivi pendant le salon et démontage à la fin.",
+        },
+      ],
+      deliverables: [
+        "Visuels 3D de votre stand",
+        "Fabrication : cloisons, comptoir, mobilier et rangements",
+        "Impression grand format et signalétique",
+        "Éclairage LED et écrans",
+        "Livraison, montage et démontage",
+      ],
+      faq: [
+        {
+          q: "Quand faut-il commander son stand ?",
+          a: "Dès que vous connaissez la date du salon et la surface de votre emplacement. Le délai dépend de la taille et des matériaux : contactez-nous plusieurs semaines avant l'événement.",
+        },
+        {
+          q: "Le stand peut-il servir pour d'autres salons ?",
+          a: "Oui. Les stands modulables se démontent, se stockent et se remontent dans différentes configurations, ce qui réduit le coût par événement.",
+        },
+        {
+          q: "Intervenez-vous en dehors de Casablanca ?",
+          a: "Oui. Nous sommes basés à Casablanca et pouvons intervenir dans les autres villes du Maroc. Indiquez la ville et les dates dans votre demande de devis.",
+        },
+      ],
+    },
+  },
 ];
 
 export function getServices(lang: Lang): Service[] {
-  return entries.map(({ en, fr, ...rest }) => ({
+  return entries.map(({ en, fr, tech, ...rest }) => ({
     ...rest,
+    tech: Array.isArray(tech) ? tech : tech[lang],
     ...(lang === "fr" ? fr : en),
   }));
 }

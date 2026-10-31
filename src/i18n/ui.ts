@@ -15,7 +15,7 @@ const en = {
       "FastDevWeb builds fast, SEO-ready websites, online stores and mobile apps for businesses in Morocco and worldwide. Based in Casablanca. Free quote in 24h.",
     servicesTitle: "Web Design, Development & SEO Services | FastDevWeb",
     servicesDescription:
-      "Web development, UI/UX design, e-commerce, SEO, mobile apps, social media management and hosting — one team for your whole digital presence. Free consultation.",
+      "Web development, UI/UX design, e-commerce, SEO, mobile apps, social media, hosting and exhibition stands — one team for your whole brand presence. Free consultation.",
     blogTitle: "Web Development, Design & SEO Blog | FastDevWeb",
     blogDescription:
       "Practical guides on web development, UI/UX design, SEO and website performance from the FastDevWeb team to help your business grow online.",
@@ -278,11 +278,11 @@ const en = {
     ],
     servicesTitle: "What we do",
     servicesDescription:
-      "Seven services that cover your whole digital presence, from the first sketch to daily maintenance.",
+      "Eight services that cover your whole brand presence, online and at trade shows, from the first sketch to daily maintenance.",
   },
   homeVideo: {
     title: "Fast, creative, built to grow",
-    text: "From web development and UI/UX design to e-commerce, SEO, mobile apps, social media and hosting — FastDevWeb brings your digital project to life.",
+    text: "From web development and UI/UX design to e-commerce, SEO, mobile apps, social media, hosting and exhibition stands — FastDevWeb brings your project to life.",
     cta: "Discover our studio",
   },
 };
@@ -296,7 +296,7 @@ const fr: UI = {
       "FastDevWeb crée des sites web rapides et optimisés SEO, des boutiques en ligne et des applications mobiles. Agence web à Casablanca, au Maroc et à l'international.",
     servicesTitle: "Création de site web, design & SEO – Services | FastDevWeb",
     servicesDescription:
-      "Création de site web, design UI/UX, e-commerce, SEO, applications mobiles, réseaux sociaux et hébergement : une seule équipe pour votre présence digitale.",
+      "Création de site web, design UI/UX, e-commerce, SEO, applications mobiles, réseaux sociaux, hébergement et fabrication de stands : une seule équipe pour votre image.",
     blogTitle: "Blog création de site web, design & SEO | FastDevWeb",
     blogDescription:
       "Conseils pratiques sur la création de site web, le design UI/UX, le SEO et la performance pour faire grandir votre entreprise en ligne.",
@@ -559,11 +559,11 @@ const fr: UI = {
     ],
     servicesTitle: "Ce que nous faisons",
     servicesDescription:
-      "Sept services qui couvrent toute votre présence digitale, du premier croquis à la maintenance quotidienne.",
+      "Huit services qui couvrent toute votre image, en ligne comme sur les salons, du premier croquis à la maintenance quotidienne.",
   },
   homeVideo: {
     title: "Rapide, créatif, pensé pour grandir",
-    text: "Développement web, design UI/UX, e-commerce, SEO, applications mobiles, réseaux sociaux et hébergement — FastDevWeb donne vie à votre projet digital.",
+    text: "Développement web, design UI/UX, e-commerce, SEO, applications mobiles, réseaux sociaux, hébergement et fabrication de stands — FastDevWeb donne vie à votre projet.",
     cta: "Découvrir notre studio",
   },
 };
