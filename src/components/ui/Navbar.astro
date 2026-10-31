@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import { languages, type Lang } from "../../i18n/ui";
+import { defaultLang, languages, type Lang } from "../../i18n/ui";
 import {
   getLang,
   localizePath,
@@ -43,7 +43,7 @@ if (features.realisations) navLinks.splice(-1, 0, { name: t.cases, href: "/#case
 
 /* Path without the language prefix, used to highlight the active link */
 const pathname =
-  switchLangPath(Astro.url, "en").replace(/\/$/, "") || "/";
+  switchLangPath(Astro.url, defaultLang).replace(/\/$/, "") || "/";
 const isActive = (href: string) =>
   href === "/" ? pathname === "/" : pathname.startsWith(href);
 

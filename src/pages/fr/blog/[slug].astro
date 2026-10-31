@@ -1,10 +1,9 @@
 ---
+/* Ancienne URL française : redirige vers la nouvelle (le français est à la racine). Ce dossier src/pages/fr peut être supprimé. */
 import { getPosts } from "../../../data/posts";
-import BlogPostPage from "../../../views/BlogPostPage.astro";
 
 export function getStaticPaths() {
-  return getPosts("en").map(({ slug }) => ({ params: { slug } }));
+  return getPosts("fr").map(({ slug }) => ({ params: { slug } }));
 }
+return Astro.redirect(`/blog/${Astro.params.slug}/`, 301);
 ---
-
-<BlogPostPage slug={Astro.params.slug} />

@@ -1,0 +1,10 @@
+---
+import { getPosts } from "../../../data/posts";
+import BlogPostPage from "../../../views/BlogPostPage.astro";
+
+export function getStaticPaths() {
+  return getPosts("en").map(({ slug }) => ({ params: { slug } }));
+}
+---
+
+<BlogPostPage slug={Astro.params.slug} />

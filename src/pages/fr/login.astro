@@ -1,9 +1,4 @@
 ---
-import { features } from "../../data/features";
-import LoginPage from "../../views/LoginPage.astro";
-
-/* Disabled with PUBLIC_LOGIN_ENABLED in .env: the page is kept but not reachable */
-if (!features.login) return Astro.redirect("/fr/");
+/* Ancienne URL française : redirige vers la nouvelle (le français est à la racine). Ce dossier src/pages/fr peut être supprimé. */
+return Astro.redirect("/login/", 301);
 ---
-
-<LoginPage />

@@ -6,21 +6,30 @@ import c5 from "../assets/pics/card-pic5.png";
 import c6 from "../assets/pics/card-pic6.png";
 import type { Lang } from "../i18n/ui";
 
+import { guides } from "./posts-guides";
+
 /*
   Content blocks (rendered by src/views/BlogPostPage.astro):
-  - "## Title"           -> subheading
+  - "## Title"              -> subheading (h2), "### Title" -> h3
+  - "- item"                -> bullet list (consecutive items are grouped)
+  - "**text**"              -> bold
   - "[text](/services/seo)" -> internal link, the language prefix is added automatically
+  Optional: seoTitle (<title>, under 60 characters) and faq (shown + FAQPage schema).
 */
 type PostText = {
   title: string;
+  seoTitle?: string;
   excerpt: string;
   category: string;
   content: string[];
+  faq?: { q: string; a: string }[];
 };
 
-type PostEntry = {
+export type PostEntry = {
   slug: string;
   date: string;
+  /* Last significant update (YYYY-MM-DD), shown and sent to Google as dateModified */
+  updated?: string;
   readTime: string;
   author: string;
   img: ImageMetadata;
@@ -30,7 +39,7 @@ type PostEntry = {
 
 export type Post = Omit<PostEntry, Lang> & PostText;
 
-const entries: PostEntry[] = [
+const legacy: PostEntry[] = [
   {
     slug: "website-cost-morocco",
     date: "2026-10-20",
@@ -359,6 +368,12 @@ const entries: PostEntry[] = [
       ],
     },
   },
+];
+
+/* New guides first; a guide with the slug of an older post replaces it (same URL) */
+const entries: PostEntry[] = [
+  ...guides.filter((g) => !legacy.some((l) => l.slug === g.slug)),
+  ...legacy.map((l) => guides.find((g) => g.slug === l.slug) ?? l),
 ];
 
 export function getPosts(lang: Lang): Post[] {

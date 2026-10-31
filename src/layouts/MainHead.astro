@@ -14,6 +14,18 @@ const pixelId = pixelEnv === "off" ? "" : (pixelEnv || "2361344844703433").repla
 /* Google Analytics 4 (gtag.js); PUBLIC_GA_ID in .env overrides it, "off" disables it */
 const gaEnv = (import.meta.env.PUBLIC_GA_ID ?? "").trim();
 const gaId = gaEnv === "off" ? "" : gaEnv || "G-GY5HH1XCMH";
+/* Google Ads tag; PUBLIC_GADS_ID overrides it, "off" disables it */
+const adsEnv = (import.meta.env.PUBLIC_GADS_ID ?? "").trim();
+const adsId = adsEnv === "off" ? "" : adsEnv || "AW-18401003099";
+/* Optional Google Ads lead conversion label (Google Ads > Goals > Conversions > tag setup: "AW-xxx/LABEL") */
+const adsLabel = (import.meta.env.PUBLIC_GADS_LEAD_LABEL ?? "").trim();
+const adsLead = adsId && adsLabel ? `${adsId}/${adsLabel.replace(/^.*\//, "")}` : "";
+/* Both Google tags share one gtag.js loader, as Google recommends */
+const gtagIds = [gaId, adsId].filter(Boolean);
+const gtagInit =
+  "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());" +
+  gtagIds.map((id) => `gtag('config','${id}');`).join("") +
+  (adsLead ? `window.FDW_ADS_LEAD='${adsLead}';` : "");
 ---
 
 <head>
@@ -43,16 +55,9 @@ const gaId = gaEnv === "off" ? "" : gaEnv || "G-GY5HH1XCMH";
     crossorigin
   />
 
-  <!-- Google tag (gtag.js) -->
-  {gaId && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>}
-  {
-    gaId && (
-      <script
-        is:inline
-        set:html={`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`}
-      />
-    )
-  }
+  <!-- Google tag (gtag.js): Analytics + Google Ads -->
+  {gtagIds.length > 0 && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gtagIds[0]}`}></script>}
+  {gtagIds.length > 0 && <script is:inline set:html={gtagInit} />}
 
   <title>{title}</title>
   <meta name="description" content={description} />

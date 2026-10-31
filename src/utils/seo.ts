@@ -106,6 +106,7 @@ export function blogPosting(opts: {
   path: string;
   image: string;
   date: string;
+  updated?: string;
   author: string;
   lang: Lang;
 }): JsonLd {
@@ -115,7 +116,7 @@ export function blogPosting(opts: {
     description: opts.description,
     image: abs(opts.image),
     datePublished: opts.date,
-    dateModified: opts.date,
+    dateModified: opts.updated ?? opts.date,
     inLanguage: opts.lang,
     mainEntityOfPage: abs(opts.path),
     author: { "@type": "Organization", name: opts.author, url: SITE },

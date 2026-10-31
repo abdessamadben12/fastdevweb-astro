@@ -274,7 +274,7 @@ const chip =
         <h2 class="greenhead w-fit">{T.formTitle}</h2>
         <p>{T.formText}</p>
         <a href={whatsappUrl(lang === "fr" ? "Bonjour FastDevWeb, je voudrais un devis pour un site web." : "Hello FastDevWeb, I'd like a quote for a website.")} target="_blank" rel="noopener" class="underline font-medium w-fit">{T.whatsapp}</a>
-        <p class="text-base text-[#5a5c66]">{T.privacy}</p>
+        <p class="text-base text-[#5a5c66]">{T.privacy} <a class="underline" href={localizePath("/politique-de-confidentialite/", lang)}>{lang === "fr" ? "Politique de confidentialité" : "Privacy policy"}</a></p>
       </div>
 
       <form
@@ -592,6 +592,10 @@ const chip =
           value: agency ? 0 : BUDGET_VALUE[budget] ?? 0,
           currency: "MAD",
         });
+        /* Google Ads conversion (only when a conversion label is configured) */
+        const adsLead = (window as unknown as { FDW_ADS_LEAD?: string }).FDW_ADS_LEAD;
+        if (adsLead && !agency)
+          window.gtag?.("event", "conversion", { send_to: adsLead, value: BUDGET_VALUE[budget] ?? 0, currency: "MAD" });
         form.reset();
         toggleProfile();
         show(agency ? t.successAgency : t.success, "success");

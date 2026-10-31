@@ -125,9 +125,15 @@ const services = getServices(lang);
 
       <div class="h-[1px] bg-white mb-5"></div>
       <div
-        class="flex h-20 justify-center mt-4 text-center md:mt-0"
+        class="flex flex-col sm:flex-row gap-3 sm:gap-8 min-h-20 justify-center items-center mt-4 text-center md:mt-0 text-base"
       >
         <span>© {new Date().getFullYear()} FastDevWeb</span>
+        <a class="underline hover:text-green" href={localizePath("/mentions-legales/", lang)}>
+          {lang === "fr" ? "Mentions légales" : "Legal notice"}
+        </a>
+        <a class="underline hover:text-green" href={localizePath("/politique-de-confidentialite/", lang)}>
+          {lang === "fr" ? "Politique de confidentialité" : "Privacy policy"}
+        </a>
       </div>
     </div>
   </div>

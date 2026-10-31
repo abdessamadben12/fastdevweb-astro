@@ -1,0 +1,366 @@
+---
+/*
+  Legal pages: "Mentions légales" and "Politique de confidentialité" (FR at the root, EN under /en/).
+  Company identifiers below are shown only when filled in.
+*/
+import Section from "../components/sections/Section.astro";
+import { contact } from "../data/contact";
+import { getLang, localizePath } from "../i18n/utils";
+import MainLayout from "../layouts/MainLayout.astro";
+import { breadcrumbs } from "../utils/seo";
+import "../styles/globals.css";
+
+type Props = { doc: "legal" | "privacy" };
+const { doc } = Astro.props;
+const lang = getLang(Astro.url);
+const fr = lang === "fr";
+
+/* À compléter si l'activité est immatriculée (ICE, RC, IF) : laissé vide = non affiché */
+const company = {
+  owner: "Abdessamad Ben Ayady",
+  ice: "",
+  rc: "",
+  ifNumber: "",
+};
+const UPDATED = fr ? "31 octobre 2026" : "October 31, 2026";
+const email = "contact@fastdevweb.com";
+const legalHref = localizePath("/mentions-legales/", lang);
+const privacyHref = localizePath("/politique-de-confidentialite/", lang);
+
+type Block = { h: string; p?: string[]; li?: string[] };
+const ids = [
+  company.ice && `ICE : ${company.ice}`,
+  company.rc && `RC : ${company.rc}`,
+  company.ifNumber && `IF : ${company.ifNumber}`,
+].filter(Boolean) as string[];
+
+const legalFr: Block[] = [
+  {
+    h: "Éditeur du site",
+    p: [
+      `Le site fastdevweb.com est édité par FastDevWeb, studio de création de sites web et d'applications dirigé par ${company.owner}.`,
+    ],
+    li: [
+      `Adresse : ${contact.address.fr}`,
+      `Téléphone : ${contact.phoneDisplay}`,
+      `E-mail : ${email}`,
+      ...ids,
+    ],
+  },
+  { h: "Directeur de la publication", p: [`${company.owner}, fondateur de FastDevWeb.`] },
+  {
+    h: "Hébergement",
+    p: [
+      "Le site est hébergé par Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis — www.cloudflare.com.",
+    ],
+  },
+  {
+    h: "Propriété intellectuelle",
+    p: [
+      "L'ensemble des contenus du site (textes, logo, visuels, vidéos, mise en page, code) est la propriété de FastDevWeb ou utilisé avec l'autorisation de leurs auteurs. Toute reproduction, représentation ou adaptation, totale ou partielle, sans autorisation écrite préalable est interdite.",
+      "Les marques et logos des clients et partenaires cités restent la propriété de leurs détenteurs respectifs.",
+    ],
+  },
+  {
+    h: "Responsabilité",
+    p: [
+      "FastDevWeb s'efforce de fournir des informations exactes et à jour, sans pouvoir garantir l'absence d'erreur ou d'omission. Les tarifs affichés sont indicatifs : seul le devis signé fait foi.",
+      "Le site peut contenir des liens vers des sites tiers (réseaux sociaux, WhatsApp, Google Maps). FastDevWeb n'est pas responsable de leur contenu ni de leurs pratiques.",
+    ],
+  },
+  {
+    h: "Données personnelles",
+    p: [
+      "Les informations envoyées via les formulaires et l'utilisation des cookies sont décrites dans notre politique de confidentialité.",
+    ],
+  },
+  {
+    h: "Droit applicable",
+    p: [
+      "Les présentes mentions sont régies par le droit marocain. Tout litige relève de la compétence des tribunaux de Casablanca, sous réserve des règles impératives applicables au consommateur.",
+    ],
+  },
+];
+
+const legalEn: Block[] = [
+  {
+    h: "Site publisher",
+    p: [
+      `fastdevweb.com is published by FastDevWeb, a website and app design studio run by ${company.owner}.`,
+    ],
+    li: [
+      `Address: ${contact.address.en}`,
+      `Phone: ${contact.phoneDisplay}`,
+      `Email: ${email}`,
+      ...ids,
+    ],
+  },
+  { h: "Publication director", p: [`${company.owner}, founder of FastDevWeb.`] },
+  {
+    h: "Hosting",
+    p: [
+      "The site is hosted by Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA — www.cloudflare.com.",
+    ],
+  },
+  {
+    h: "Intellectual property",
+    p: [
+      "All content on this site (text, logo, images, videos, layout, code) belongs to FastDevWeb or is used with its authors' permission. Any full or partial reproduction, representation or adaptation without prior written consent is prohibited.",
+      "Client and partner trademarks and logos remain the property of their respective owners.",
+    ],
+  },
+  {
+    h: "Liability",
+    p: [
+      "FastDevWeb does its best to provide accurate, up-to-date information but cannot guarantee it is free of errors or omissions. Prices shown are indicative: only the signed quote is binding.",
+      "The site links to third-party sites (social networks, WhatsApp, Google Maps). FastDevWeb is not responsible for their content or practices.",
+    ],
+  },
+  {
+    h: "Personal data",
+    p: ["How form submissions and cookies are handled is explained in our privacy policy."],
+  },
+  {
+    h: "Governing law",
+    p: [
+      "This notice is governed by Moroccan law. Any dispute falls under the jurisdiction of the courts of Casablanca, subject to mandatory consumer protection rules.",
+    ],
+  },
+];
+
+const privacyFr: Block[] = [
+  {
+    h: "Responsable du traitement",
+    p: [
+      `FastDevWeb (${company.owner}), ${contact.address.fr} — ${email} — ${contact.phoneDisplay}.`,
+      "Nous traitons vos données conformément à la loi marocaine n° 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel et, pour les visiteurs de l'Union européenne, au Règlement général sur la protection des données (RGPD).",
+    ],
+  },
+  {
+    h: "Données collectées",
+    li: [
+      "Formulaire de contact : nom, e-mail, téléphone, entreprise, service souhaité, budget et message.",
+      "Formulaire de devis : profil (entreprise ou agence), nom, téléphone, e-mail, entreprise, activité, pack, budget, délai, site existant et message.",
+      "Messages WhatsApp ou e-mails que vous nous envoyez.",
+      "Données de navigation : pages vues, appareil, source de la visite, interactions avec les formulaires (via les outils de mesure décrits plus bas).",
+    ],
+  },
+  {
+    h: "Pourquoi nous utilisons vos données",
+    li: [
+      "Répondre à votre demande et vous recontacter (sur la base de votre demande).",
+      "Préparer et suivre un devis ou un projet (mesures précontractuelles et contrat).",
+      "Mesurer l'audience du site et améliorer son contenu (intérêt légitime ou consentement selon votre pays).",
+      "Mesurer l'efficacité de nos publicités sur Google et Meta (Facebook, Instagram).",
+    ],
+    p: ["Vos données ne sont jamais vendues. Nous n'envoyons pas de prospection sans votre accord."],
+  },
+  {
+    h: "Destinataires et prestataires",
+    p: ["Vos données sont destinées uniquement à FastDevWeb. Nous utilisons ces prestataires techniques :"],
+    li: [
+      "FormSubmit (formsubmit.co) : transmission des formulaires par e-mail.",
+      "Google (Google Analytics 4, balise Google Ads) : mesure d'audience et de conversions.",
+      "Meta Platforms (Pixel Meta) : mesure des publicités Facebook et Instagram.",
+      "Cloudflare : hébergement et sécurité du site.",
+      "WhatsApp (Meta) : si vous choisissez de nous écrire par WhatsApp.",
+    ],
+  },
+  {
+    h: "Transferts hors du Maroc",
+    p: [
+      "Certains de ces prestataires sont situés hors du Maroc, notamment aux États-Unis. Ces transferts sont encadrés par leurs engagements contractuels de protection des données.",
+    ],
+  },
+  {
+    h: "Durée de conservation",
+    li: [
+      "Demandes de contact et de devis sans suite : 3 ans au maximum après le dernier échange.",
+      "Données clients : pendant la durée du projet, puis selon les obligations légales (comptabilité).",
+      "Statistiques Google Analytics : 14 mois au maximum.",
+    ],
+  },
+  {
+    h: "Cookies et traceurs",
+    p: [
+      "Le site utilise des cookies de mesure et de publicité : Google Analytics (_ga, _ga_*), Google Ads et Meta (_fbp). Ils servent à compter les visites et à savoir quelles publicités amènent des demandes.",
+      "Vous pouvez les bloquer ou les supprimer à tout moment dans les réglages de votre navigateur, ou via les pages de préférences publicitaires de Google (adssettings.google.com) et de Meta. Le site reste utilisable sans eux.",
+    ],
+  },
+  {
+    h: "Vos droits",
+    p: [
+      `Vous disposez d'un droit d'accès, de rectification et d'opposition à l'utilisation de vos données, ainsi que, pour les résidents de l'UE, d'un droit à l'effacement, à la limitation et à la portabilité. Écrivez-nous à ${email} : nous répondons sous 30 jours.`,
+      "Vous pouvez aussi saisir la Commission nationale de contrôle de la protection des données à caractère personnel (CNDP, www.cndp.ma) ou, dans l'UE, l'autorité de votre pays (par exemple la CNIL en France).",
+    ],
+  },
+  {
+    h: "Sécurité",
+    p: [
+      "Le site est servi en HTTPS et les formulaires sont protégés contre les envois automatiques. L'accès aux demandes reçues est limité à l'équipe FastDevWeb.",
+    ],
+  },
+  {
+    h: "Modifications",
+    p: ["Cette politique peut évoluer. La date de dernière mise à jour figure en haut de la page."],
+  },
+];
+
+const privacyEn: Block[] = [
+  {
+    h: "Data controller",
+    p: [
+      `FastDevWeb (${company.owner}), ${contact.address.en} — ${email} — ${contact.phoneDisplay}.`,
+      "We process your data under Moroccan law No. 09-08 on the protection of individuals with regard to the processing of personal data and, for visitors from the European Union, the General Data Protection Regulation (GDPR).",
+    ],
+  },
+  {
+    h: "Data we collect",
+    li: [
+      "Contact form: name, email, phone, company, service, budget and message.",
+      "Quote form: profile (business or agency), name, phone, email, company, activity, package, budget, timing, existing website and message.",
+      "WhatsApp messages or emails you send us.",
+      "Browsing data: pages viewed, device, traffic source, form interactions (through the measurement tools listed below).",
+    ],
+  },
+  {
+    h: "Why we use your data",
+    li: [
+      "To answer your request and get back to you (at your request).",
+      "To prepare and follow up a quote or project (pre-contractual steps and contract).",
+      "To measure site traffic and improve its content (legitimate interest or consent depending on your country).",
+      "To measure how our Google and Meta (Facebook, Instagram) ads perform.",
+    ],
+    p: ["We never sell your data and we never send marketing without your consent."],
+  },
+  {
+    h: "Recipients and service providers",
+    p: ["Your data is only meant for FastDevWeb. We use these technical providers:"],
+    li: [
+      "FormSubmit (formsubmit.co): delivers form submissions by email.",
+      "Google (Google Analytics 4, Google Ads tag): traffic and conversion measurement.",
+      "Meta Platforms (Meta Pixel): Facebook and Instagram ad measurement.",
+      "Cloudflare: website hosting and security.",
+      "WhatsApp (Meta): if you choose to message us on WhatsApp.",
+    ],
+  },
+  {
+    h: "Transfers outside Morocco",
+    p: [
+      "Some of these providers are based outside Morocco, notably in the United States. These transfers are covered by their contractual data protection commitments.",
+    ],
+  },
+  {
+    h: "Retention",
+    li: [
+      "Contact and quote requests that do not lead to a project: up to 3 years after the last exchange.",
+      "Client data: for the duration of the project, then as required by law (accounting).",
+      "Google Analytics statistics: up to 14 months.",
+    ],
+  },
+  {
+    h: "Cookies and trackers",
+    p: [
+      "The site uses measurement and advertising cookies: Google Analytics (_ga, _ga_*), Google Ads and Meta (_fbp). They count visits and show which ads bring in requests.",
+      "You can block or delete them at any time in your browser settings, or through Google's (adssettings.google.com) and Meta's ad preference pages. The site works without them.",
+    ],
+  },
+  {
+    h: "Your rights",
+    p: [
+      `You have the right to access, correct and object to the use of your data and, for EU residents, the right to erasure, restriction and portability. Email us at ${email}: we reply within 30 days.`,
+      "You can also contact Morocco's data protection authority (CNDP, www.cndp.ma) or, in the EU, your national authority (for example the CNIL in France).",
+    ],
+  },
+  {
+    h: "Security",
+    p: [
+      "The site is served over HTTPS and the forms are protected against automated submissions. Only the FastDevWeb team can access the requests we receive.",
+    ],
+  },
+  {
+    h: "Changes",
+    p: ["This policy may change. The date of the latest update is shown at the top of this page."],
+  },
+];
+
+const docs = {
+  legal: {
+    title: fr ? "Mentions légales" : "Legal notice",
+    meta: fr
+      ? "Mentions légales de FastDevWeb : éditeur du site, hébergeur, propriété intellectuelle et responsabilité."
+      : "FastDevWeb legal notice: site publisher, hosting provider, intellectual property and liability.",
+    intro: fr
+      ? "Informations légales concernant le site fastdevweb.com."
+      : "Legal information about fastdevweb.com.",
+    blocks: fr ? legalFr : legalEn,
+    path: legalHref,
+  },
+  privacy: {
+    title: fr ? "Politique de confidentialité" : "Privacy policy",
+    meta: fr
+      ? "Comment FastDevWeb collecte, utilise et protège vos données : formulaires, cookies, Google Analytics, Meta Pixel et vos droits (loi 09-08, RGPD)."
+      : "How FastDevWeb collects, uses and protects your data: forms, cookies, Google Analytics, Meta Pixel and your rights (Law 09-08, GDPR).",
+    intro: fr
+      ? "Cette page explique quelles données nous recevons quand vous utilisez le site, pourquoi, et comment exercer vos droits."
+      : "This page explains what data we receive when you use the site, why, and how to exercise your rights.",
+    blocks: fr ? privacyFr : privacyEn,
+    path: privacyHref,
+  },
+};
+const d = docs[doc];
+const other = doc === "legal" ? docs.privacy : docs.legal;
+const jsonLd = [
+  breadcrumbs([
+    { name: fr ? "Accueil" : "Home", path: localizePath("/", lang) },
+    { name: d.title, path: d.path },
+  ]),
+];
+---
+
+<MainLayout title={`${d.title} | FastDevWeb`} description={d.meta} jsonLd={jsonLd}>
+  <Section id="legal">
+    <article class="mt-[180px] mb-[100px] max-w-[860px] flex flex-col gap-10 legal">
+      <header class="flex flex-col gap-4">
+        <h1><span class="greenhead">{d.title}</span></h1>
+        <p>{d.intro}</p>
+        <p class="text-base text-[#5a5c66]">
+          {fr ? "Dernière mise à jour : " : "Last updated: "}{UPDATED}
+        </p>
+      </header>
+      {
+        d.blocks.map((b) => (
+          <section class="flex flex-col gap-3">
+            <h2>{b.h}</h2>
+            {b.p?.map((t) => <p>{t}</p>)}
+            {b.li && (
+              <ul class="list-disc pl-6 flex flex-col gap-2">
+                {b.li.map((t) => <li>{t}</li>)}
+              </ul>
+            )}
+          </section>
+        ))
+      }
+      <p>
+        <a class="underline font-medium" href={other.path}>{other.title} →</a>
+      </p>
+    </article>
+  </Section>
+</MainLayout>
+
+<style>
+  .legal h2 {
+    font-size: 1.6rem;
+    line-height: 1.25;
+  }
+  .legal p,
+  .legal li {
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+  @media (min-width: 1024px) {
+    .legal h2 {
+      font-size: 2rem;
+    }
+  }
+</style>

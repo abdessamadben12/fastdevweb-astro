@@ -9,10 +9,18 @@ export function useTranslations(lang: Lang) {
   return ui[lang];
 }
 
+/* "/services" -> "/services/" (the canonical form of every page), keeps "?query" and "#hash" */
+function withTrailingSlash(path: string) {
+  const [, base, rest] = path.match(/^([^?#]*)(.*)$/) ?? ["", path, ""];
+  if (!base || base.endsWith("/") || /\.[a-z0-9]+$/i.test(base)) return path;
+  return `${base}/${rest}`;
+}
+
 /* Prefix a root-relative path ("/blog", "/#contact") with the language */
 export function localizePath(path: string, lang: Lang) {
-  if (lang === defaultLang) return path;
-  return path === "/" ? `/${lang}/` : `/${lang}${path}`;
+  const p = withTrailingSlash(path);
+  if (lang === defaultLang) return p;
+  return p === "/" ? `/${lang}/` : `/${lang}${p}`;
 }
 
 /* Same page, other language */

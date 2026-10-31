@@ -1,9 +1,10 @@
 export const languages = {
-  en: "English",
   fr: "Français",
+  en: "English",
 };
 
-export const defaultLang = "en";
+/* French is served at the root (/), English under /en/ */
+export const defaultLang = "fr";
 
 export type Lang = keyof typeof languages;
 

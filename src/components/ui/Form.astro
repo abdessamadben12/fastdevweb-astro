@@ -3,7 +3,7 @@ import { Image } from "astro:assets";
 import decorForm from "../../assets/pics/contact-pic.png";
 import { whatsappUrl } from "../../data/contact";
 import { getServices } from "../../data/services";
-import { getLang, useTranslations } from "../../i18n/utils";
+import { getLang, localizePath, useTranslations } from "../../i18n/utils";
 
 const lang = getLang(Astro.url);
 const ui = useTranslations(lang);
@@ -197,6 +197,14 @@ const errorClass = "field-error text-red-600 text-base mt-2 hidden";
     <button type="submit" name="submit" class="btn-primary w-full disabled:opacity-60"
       >{t.send}</button
     >
+    <p class="text-base text-[#5a5c66]">
+      {lang === "fr"
+        ? "Vos informations servent uniquement à répondre à votre demande. "
+        : "Your details are only used to answer your request. "}
+      <a class="underline" href={localizePath("/politique-de-confidentialite/", lang)}>
+        {lang === "fr" ? "Politique de confidentialité" : "Privacy policy"}
+      </a>
+    </p>
   </form>
   <picture class="absolute right-[-25%] top-[2%] bottom-[2%] hidden lg:block">
     <Image src={decorForm} alt="" />
@@ -354,7 +362,7 @@ const errorClass = "field-error text-red-600 text-base mt-2 hidden";
       if (document.readyState === "complete") openQuote(location.hash);
     }
 
-    /* Quote links ("/#quote", "/fr/#quote-seo"...): stay on this page when it
+    /* Quote links ("/#quote", "/en/#quote-seo"...): stay on this page when it
        already has the form, instead of going back to the home page */
     document.addEventListener("click", (e) => {
       const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href*="#quote"]');
@@ -449,7 +457,10 @@ const errorClass = "field-error text-red-600 text-base mt-2 hidden";
         const w = window as unknown as {
           fbq?: (...args: unknown[]) => void;
           gtag?: (...args: unknown[]) => void;
+          FDW_ADS_LEAD?: string;
         };
+        /* Google Ads conversion for quote requests (only when a conversion label is configured) */
+        if (isQuote && w.FDW_ADS_LEAD) w.gtag?.("event", "conversion", { send_to: w.FDW_ADS_LEAD });
         if (isQuote && w.fbq) w.fbq("track", "Lead", { content_name: String(data.get("service") ?? "") });
         /* Google Analytics: quote = lead, simple message = contact */
         w.gtag?.("event", isQuote ? "generate_lead" : "contact", { form: "contact", service: String(data.get("service") ?? "") });

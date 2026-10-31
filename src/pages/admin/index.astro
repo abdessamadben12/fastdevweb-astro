@@ -22,7 +22,7 @@ const adminHash = import.meta.env.PUBLIC_ADMIN_HASH ?? "";
       const session =
         sessionStorage.getItem("fdw-admin") || localStorage.getItem("fdw-admin");
       if (!adminHash || session !== adminHash) {
-        location.replace("/fr/login");
+        location.replace("/login");
       }
     </script>
     <style is:inline>
@@ -52,7 +52,7 @@ const adminHash = import.meta.env.PUBLIC_ADMIN_HASH ?? "";
     <div class="admin-bar">
       <button
         type="button"
-        onclick="sessionStorage.removeItem('fdw-admin'); localStorage.removeItem('fdw-admin'); location.replace('/fr/login');"
+        onclick="sessionStorage.removeItem('fdw-admin'); localStorage.removeItem('fdw-admin'); location.replace('/login');"
       >
         Déconnexion
       </button>

@@ -1,10 +1,9 @@
 ---
+/* Ancienne URL française : redirige vers la nouvelle (le français est à la racine). Ce dossier src/pages/fr peut être supprimé. */
 import { serviceSlugs } from "../../../data/services";
-import ServiceDetailPage from "../../../views/ServiceDetailPage.astro";
 
 export function getStaticPaths() {
   return serviceSlugs.map((slug) => ({ params: { slug } }));
 }
+return Astro.redirect(`/services/${Astro.params.slug}/`, 301);
 ---
-
-<ServiceDetailPage slug={Astro.params.slug} />

@@ -6,6 +6,8 @@ interface ImportMetaEnv {
   readonly PUBLIC_FORM_CC: string;
   readonly PUBLIC_META_PIXEL_ID: string;
   readonly PUBLIC_GA_ID: string;
+  readonly PUBLIC_GADS_ID: string;
+  readonly PUBLIC_GADS_LEAD_LABEL: string;
   readonly PUBLIC_LOGIN_ENABLED: string;
   readonly PUBLIC_SHOW_REALISATIONS: string;
   readonly SMTP_HOST: string;

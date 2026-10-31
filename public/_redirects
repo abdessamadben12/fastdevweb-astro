@@ -1,0 +1,5 @@
+# Redirections permanentes (lues par Cloudflare au déploiement).
+# Le français était sous /fr/ ; il est maintenant à la racine. L'anglais est sous /en/.
+/fr        /         301
+/fr/       /         301
+/fr/*      /:splat   301
