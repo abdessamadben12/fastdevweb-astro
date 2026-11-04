@@ -8,6 +8,7 @@ interface ImportMetaEnv {
   readonly PUBLIC_GA_ID: string;
   readonly PUBLIC_GADS_ID: string;
   readonly PUBLIC_GADS_LEAD_LABEL: string;
+  readonly PUBLIC_GADS_WHATSAPP_LABEL: string;
   readonly PUBLIC_LOGIN_ENABLED: string;
   readonly PUBLIC_SHOW_REALISATIONS: string;
   readonly SMTP_HOST: string;

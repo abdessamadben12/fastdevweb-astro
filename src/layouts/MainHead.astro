@@ -17,9 +17,17 @@ const gaId = gaEnv === "off" ? "" : gaEnv || "G-GY5HH1XCMH";
 /* Google Ads tag; PUBLIC_GADS_ID overrides it, "off" disables it */
 const adsEnv = (import.meta.env.PUBLIC_GADS_ID ?? "").trim();
 const adsId = adsEnv === "off" ? "" : adsEnv || "AW-18401003099";
-/* Optional Google Ads lead conversion label (Google Ads > Goals > Conversions > tag setup: "AW-xxx/LABEL") */
-const adsLabel = (import.meta.env.PUBLIC_GADS_LEAD_LABEL ?? "").trim();
-const adsLead = adsId && adsLabel ? `${adsId}/${adsLabel.replace(/^.*\//, "")}` : "";
+/* Google Ads conversion labels (Google Ads > Goals > Conversions > tag setup: "AW-xxx/LABEL").
+   The built-in labels are used unless .env overrides them; "off" disables one */
+const adsSendTo = (value: string | undefined, fallback: string) => {
+  const label = (value ?? "").trim();
+  if (!adsId || label === "off") return "";
+  return `${adsId}/${(label || fallback).replace(/^.*\//, "")}`;
+};
+/* "Request quote": sent by the contact form (quote mode) and the /devis form after a successful send */
+const adsLead = adsSendTo(import.meta.env.PUBLIC_GADS_LEAD_LABEL, "y-ahCMDspKgdENuMpMZE");
+/* "Clic WhatsApp": sent on a click on any wa.me link (floating button, footer, forms) */
+const adsWhatsApp = adsSendTo(import.meta.env.PUBLIC_GADS_WHATSAPP_LABEL, "TrtZCIPGlrIdENuMpMZE");
 /* Both Google tags share one gtag.js loader, as Google recommends */
 const gtagIds = [gaId, adsId].filter(Boolean);
 const gtagInit =
@@ -58,6 +66,29 @@ const gtagInit =
   <!-- Google tag (gtag.js): Analytics + Google Ads -->
   {gtagIds.length > 0 && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gtagIds[0]}`}></script>}
   {gtagIds.length > 0 && <script is:inline set:html={gtagInit} />}
+  {
+    adsWhatsApp && (
+      <script is:inline define:vars={{ waSendTo: adsWhatsApp }}>
+        /* Google Ads "Clic WhatsApp": one listener for every WhatsApp link,
+           in the capture phase so it runs before the new tab opens */
+        if (!window.FDW_WA_TRACKING) {
+          window.FDW_WA_TRACKING = true;
+          document.addEventListener(
+            "click",
+            function (e) {
+              var link =
+                e.target instanceof Element &&
+                e.target.closest('a[href*="wa.me/"], a[href*="api.whatsapp.com"], a[href^="whatsapp:"]');
+              if (link && typeof gtag === "function") {
+                gtag("event", "conversion", { send_to: waSendTo, value: 1, currency: "MAD" });
+              }
+            },
+            true
+          );
+        }
+      </script>
+    )
+  }
 
   <title>{title}</title>
   <meta name="description" content={description} />
