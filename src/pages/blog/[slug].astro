@@ -3,7 +3,7 @@ import { getPosts } from "../../data/posts";
 import BlogPostPage from "../../views/BlogPostPage.astro";
 
 export function getStaticPaths() {
-  return getPosts("en").map(({ slug }) => ({ params: { slug } }));
+  return getPosts("fr").map(({ slug }) => ({ params: { slug } }));
 }
 ---
 

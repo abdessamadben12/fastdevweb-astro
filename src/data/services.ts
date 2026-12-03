@@ -51,9 +51,9 @@ const entries: ServiceEntry[] = [
     tech: ["Astro", "Next.js", "React", "Laravel", "Node.js", "Tailwind CSS"],
     en: {
       title: ["Web", "Development"],
-      seoTitle: "Custom Website Development Services | FastDevWeb",
+      seoTitle: "Web Development Services in Morocco | FastDevWeb",
       seoDescription:
-        "Fast, secure custom websites and web apps built with Astro, Next.js and Laravel. SEO-ready, responsive and easy to manage. Free quote from FastDevWeb.",
+        "Web development in Morocco: fast, secure custom websites and web apps (Astro, Next.js, Laravel), SEO-ready and easy to manage. Free quote in 24 h.",
       tagline: "Fast, secure websites built on clean, modern code.",
       intro:
         "We design and build showcase sites, corporate websites and web applications that load in a blink, rank well on Google and are easy for your team to update. Every line of code is written to last.",
@@ -95,9 +95,9 @@ const entries: ServiceEntry[] = [
     },
     fr: {
       title: ["Développement", "web"],
-      seoTitle: "Création de site web sur mesure au Maroc | FastDevWeb",
+      seoTitle: "Développeur Web à Casablanca : Sites sur Mesure au Maroc",
       seoDescription:
-        "Création de sites web et applications sur mesure : rapides, sécurisés, responsive et optimisés SEO. Agence web à Casablanca. Devis gratuit en 24 h.",
+        "Développeur web à Casablanca : sites et applications sur mesure, rapides, sécurisés et optimisés SEO, partout au Maroc. Devis gratuit en 24 h.",
       tagline: "Des sites rapides et sécurisés, construits avec un code propre et moderne.",
       intro:
         "Nous concevons et développons des sites vitrines, sites d'entreprise et applications web qui se chargent en un clin d'œil, se positionnent bien sur Google et restent faciles à mettre à jour. Chaque ligne de code est pensée pour durer.",
@@ -189,7 +189,7 @@ const entries: ServiceEntry[] = [
     },
     fr: {
       title: ["Design", "UI/UX"],
-      seoTitle: "Agence design UI/UX – sites et applications | FastDevWeb",
+      seoTitle: "Agence Design UI/UX au Maroc : Sites & Applications",
       seoDescription:
         "Recherche utilisateur, wireframes, prototypes Figma et design system pour sites web et applications. Des interfaces qui transforment vos visiteurs en clients.",
       tagline: "Des interfaces agréables à utiliser — et qui convertissent.",
@@ -239,9 +239,9 @@ const entries: ServiceEntry[] = [
     tech: ["Shopify", "WooCommerce", "Stripe", "CMI", "PayPal", "Headless commerce"],
     en: {
       title: ["E-commerce", "Solutions"],
-      seoTitle: "E-commerce Website Development | FastDevWeb",
+      seoTitle: "E-commerce Website Development in Morocco | FastDevWeb",
       seoDescription:
-        "Online stores on Shopify, WooCommerce or custom stacks: smooth checkout, secure payments and catalogue management. Launch a store that sells 24/7.",
+        "E-commerce websites in Morocco on Shopify, WooCommerce or custom code: CMI and card payments, cash on delivery, catalogue management. Free quote.",
       tagline: "Online stores that sell, day and night.",
       intro:
         "We build online stores that are fast, secure and simple to manage — from a small catalogue to thousands of products, with payments, shipping and stock all connected.",
@@ -283,7 +283,7 @@ const entries: ServiceEntry[] = [
     },
     fr: {
       title: ["Solutions", "e-commerce"],
-      seoTitle: "Création de site e-commerce au Maroc | FastDevWeb",
+      seoTitle: "Création Site E-commerce Maroc : Boutique Clé en Main",
       seoDescription:
         "Boutiques en ligne Shopify, WooCommerce ou sur mesure : paiement sécurisé (CMI, carte, livraison), gestion du catalogue et tunnel d'achat fluide.",
       tagline: "Des boutiques en ligne qui vendent, jour et nuit.",
@@ -377,7 +377,7 @@ const entries: ServiceEntry[] = [
     },
     fr: {
       title: ["Référencement", "naturel (SEO)"],
-      seoTitle: "Agence SEO – Référencement naturel au Maroc | FastDevWeb",
+      seoTitle: "Agence SEO Maroc : Référencement Naturel & SEO Local",
       seoDescription:
         "Audit SEO technique, stratégie de mots-clés, optimisation du contenu et SEO local pour un trafic Google régulier. Rapports mensuels transparents.",
       tagline: "Soyez trouvé par les clients qui vous cherchent déjà.",
@@ -471,7 +471,7 @@ const entries: ServiceEntry[] = [
     },
     fr: {
       title: ["Applications", "mobiles"],
-      seoTitle: "Création d'application mobile iOS & Android | FastDevWeb",
+      seoTitle: "Création Application Mobile Maroc : iOS & Android",
       seoDescription:
         "Applications iOS et Android ou PWA avec React Native ou Flutter : sensation native, notifications push, API et publication sur les stores incluses.",
       tagline: "Votre entreprise dans la poche de vos clients.",
@@ -565,7 +565,7 @@ const entries: ServiceEntry[] = [
     },
     fr: {
       title: ["Gestion des", "réseaux sociaux"],
-      seoTitle: "Agence de gestion des réseaux sociaux | FastDevWeb",
+      seoTitle: "Agence Réseaux Sociaux Maroc : Instagram, Facebook, TikTok",
       seoDescription:
         "Stratégie, contenus créatifs, community management et publicités Meta et TikTok pour Instagram, Facebook, TikTok et LinkedIn. Faites grandir votre communauté.",
       tagline: "Du contenu et des campagnes qui font grandir votre communauté.",
@@ -659,7 +659,7 @@ const entries: ServiceEntry[] = [
     },
     fr: {
       title: ["Maintenance", "& hébergement"],
-      seoTitle: "Maintenance et hébergement de site web | FastDevWeb",
+      seoTitle: "Maintenance & Hébergement Site Web au Maroc | FastDevWeb",
       seoDescription:
         "Hébergement cloud rapide, SSL, sauvegardes quotidiennes, mises à jour de sécurité et surveillance 24/7. Formules mensuelles sans engagement.",
       tagline: "Votre site reste rapide, sécurisé et en ligne. Toujours.",
@@ -760,9 +760,9 @@ const entries: ServiceEntry[] = [
     },
     fr: {
       title: ["Fabrication", "de stands"],
-      seoTitle: "Fabrication de stands au Maroc – Casablanca | FastDevWeb",
+      seoTitle: "Fabrication de Stands d'Exposition au Maroc – Casablanca",
       seoDescription:
-        "Conception et fabrication de stands d'exposition sur mesure ou modulables à Casablanca et partout au Maroc : 3D, impression, éclairage, montage et démontage. Devis gratuit.",
+        "Stands d'exposition sur mesure ou modulables à Casablanca et partout au Maroc : design 3D, impression, éclairage, montage et démontage. Devis gratuit.",
       tagline: "Un stand qui arrête les visiteurs et les transforme en contacts.",
       intro:
         "De la première vue 3D au dernier réglage le jour du salon, nous concevons et fabriquons votre stand d'exposition : sur mesure ou modulable, imprimé à vos couleurs, prêt pour les salons, foires, événements et showrooms à Casablanca et partout au Maroc. Votre stand, votre site web et vos campagnes digitales racontent enfin la même histoire.",

@@ -34,7 +34,7 @@ const [featured, ...others] = getPosts(lang);
           </span>
         </div>
         <picture class="flex justify-center">
-          <Image src={featured.img} alt={featured.title} class="w-3/4 h-auto" />
+          <Image src={featured.img} alt={featured.imgAlt ?? featured.title} class="w-3/4 h-auto" />
         </picture>
       </a>
 
@@ -47,7 +47,7 @@ const [featured, ...others] = getPosts(lang);
               class="flex flex-col gap-5 p-8 rounded-[45px] bg-white border border-dark shadow-[0px_5px_0px_#191a23] transition-transform duration-200 hover:-translate-y-1"
             >
               <picture class="flex justify-center h-[160px]">
-                <Image src={post.img} alt={post.title} class="h-full w-auto" />
+                <Image src={post.img} alt={post.imgAlt ?? post.title} class="h-full w-auto" />
               </picture>
               <span class="greenhead w-fit text-base">{post.category}</span>
               <h3>{post.title}</h3>

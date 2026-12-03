@@ -1,0 +1,278 @@
+---
+/*
+  /creation-site-web-france — page d'atterrissage pour les entreprises en France
+  (et en Europe pour la version anglaise) : studio basé au Maroc, francophone,
+  prix fixes. Les prix viennent de src/data/packs.ts (en DH) ; l'équivalent en
+  euros est indicatif, calculé avec EUR_RATE ci-dessous.
+*/
+import Section from "../components/sections/Section.astro";
+import { formatPrice, getPacks } from "../data/packs";
+import { getServices } from "../data/services";
+import { getLang, localizePath } from "../i18n/utils";
+import MainLayout from "../layouts/MainLayout.astro";
+import { breadcrumbs, faqPage, service as serviceLd } from "../utils/seo";
+import "../styles/globals.css";
+
+/* Taux indicatif 1 € ≈ 10,8 DH (décembre 2026) : à ajuster si le cours bouge beaucoup */
+const EUR_RATE = 10.8;
+
+const lang = getLang(Astro.url);
+const packs = getPacks(lang);
+const services = getServices(lang).filter((s) =>
+  ["web-development", "ecommerce", "seo", "mobile-apps"].includes(s.slug)
+);
+const quote = (pack?: string) => `${localizePath("/devis", lang)}${pack ? `?pack=${pack}` : ""}#devis-form`;
+const euros = (dh: number) => Math.round(dh / EUR_RATE / 10) * 10;
+
+const T = {
+  fr: {
+    metaTitle: "Création Site Web France : Agence Web Offshore au Maroc",
+    metaDescription:
+      "Site web pour votre entreprise en France, conçu par une agence francophone au Maroc : prix fixe dès 2 490 DH (≈ 230 €), livré en 5 jours. Devis en 24 h.",
+    crumbHome: "Accueil",
+    crumb: "Création de site web pour la France",
+    kicker: "Entreprises en France",
+    h1a: "Création de site web pour",
+    h1b: "votre entreprise en France,",
+    h1c: "réalisée au Maroc",
+    lead: "Une agence web francophone, basée à Casablanca, qui conçoit des sites rapides et visibles sur Google pour les artisans, commerces, indépendants et PME en France. Même langue, presque le même fuseau horaire, et des prix fixés avant de commencer.",
+    cta: "Demander un devis gratuit",
+    whyTitle: "Pourquoi confier votre site à une agence au Maroc ?",
+    why: [
+      ["La même langue", "Tout se fait en français : les échanges, les textes de votre site, les documents et le suivi."],
+      ["Presque le même fuseau horaire", "Une heure d'écart au plus avec la France : on se parle aux heures de bureau, par visio, téléphone ou WhatsApp."],
+      ["Un prix fixé à l'avance", "Le devis donne le prix et le délai avant de commencer. Vous payez en deux fois : 50 % au démarrage, 50 % à la livraison."],
+      ["Un site à vous", "Le nom de domaine et le site vous appartiennent. Vous pouvez les confier à n'importe quel prestataire par la suite."],
+    ],
+    servicesTitle: "Ce que nous réalisons pour les entreprises françaises",
+    pricesTitle: "Nos prix, en dirhams et en euros",
+    pricesNote: `Prix fixés en dirhams. L'équivalent en euros est indicatif (1 € ≈ ${String(EUR_RATE).replace(".", ",")} DH) : le montant exact figure sur votre devis.`,
+    choose: "Demander un devis",
+    approx: (n: number) => `≈ ${n} €`,
+    rgpdTitle: "Un site conforme aux attentes européennes",
+    rgpd: "Nous intégrons les mentions légales, la politique de confidentialité et le bandeau de consentement aux cookies attendus par le RGPD, et nous vous conseillons un hébergement en Europe si votre activité le demande.",
+    faqTitle: "Questions fréquentes",
+    faq: [
+      {
+        q: "Travaillez-vous avec des entreprises installées en France ?",
+        a: "Oui. Nous réalisons des sites pour des clients au Maroc, en France et ailleurs en Europe. Tous les échanges se font à distance, en français : visio, téléphone, WhatsApp et email.",
+      },
+      {
+        q: "Comment se passe le paiement depuis la France ?",
+        a: "Le devis précise le montant et les modalités de paiement. Le règlement se fait en deux fois : 50 % au démarrage, 50 % à la livraison, une fois que le site vous convient.",
+      },
+      {
+        q: "En combien de temps mon site est-il prêt ?",
+        a: "Le pack Starter est livré en 5 jours dès que nous avons vos textes et vos photos. Pour les packs Pro et Sur mesure, le devis indique le délai exact.",
+      },
+      {
+        q: "Mon site sera-t-il visible sur Google en France ?",
+        a: "Chaque site est livré avec les bases du SEO : titres, descriptions, structure, vitesse et données structurées. Avec le pack Pro, nous travaillons aussi le référencement local sur votre ville et votre fiche Google Business.",
+      },
+      {
+        q: "Qui sera propriétaire du site ?",
+        a: "Vous. Le nom de domaine est enregistré à votre nom et le site vous appartient.",
+      },
+    ],
+    ctaTitle: "Parlons de votre site",
+    ctaText: "Devis gratuit en 24 h, sans engagement.",
+    serviceName: "Création de site web pour les entreprises en France",
+  },
+  en: {
+    metaTitle: "Website Design for European Businesses – Agency in Morocco",
+    metaDescription:
+      "A web agency in Morocco building fast, Google-ready websites for businesses in France and Europe. Fixed price from 2,490 MAD (≈ €230).",
+    crumbHome: "Home",
+    crumb: "Websites for businesses in France",
+    kicker: "Businesses in France & Europe",
+    h1a: "Website design for",
+    h1b: "businesses in France and Europe,",
+    h1c: "built in Morocco",
+    lead: "A web agency based in Casablanca that builds fast, Google-ready websites for tradespeople, shops, freelancers and SMEs in France and Europe. Same language, almost the same time zone, and prices fixed before we start.",
+    cta: "Get a free quote",
+    whyTitle: "Why work with an agency in Morocco?",
+    why: [
+      ["French and English", "Calls, website copy, documents and follow-up in French or English."],
+      ["Almost the same time zone", "At most one hour from France: we talk during office hours, by video, phone or WhatsApp."],
+      ["Price fixed upfront", "The quote sets the price and timeline before we start. You pay in two instalments: 50% at the start, 50% on delivery."],
+      ["Your website, your property", "The domain name and the website are yours. You can hand them to any provider later."],
+    ],
+    servicesTitle: "What we build for European businesses",
+    pricesTitle: "Our prices, in dirhams and euros",
+    pricesNote: `Prices are set in Moroccan dirhams. The euro amount is indicative (€1 ≈ ${EUR_RATE} MAD): the exact amount is on your quote.`,
+    choose: "Get a quote",
+    approx: (n: number) => `≈ €${n}`,
+    rgpdTitle: "Built for European expectations",
+    rgpd: "We include the legal notice, privacy policy and cookie consent banner expected under the GDPR, and we can recommend hosting in Europe if your business needs it.",
+    faqTitle: "Frequently asked questions",
+    faq: [
+      {
+        q: "Do you work with businesses based in France?",
+        a: "Yes. We build websites for clients in Morocco, France and elsewhere in Europe. Everything happens remotely, in French or English: video, phone, WhatsApp and email.",
+      },
+      {
+        q: "How does payment work from Europe?",
+        a: "The quote sets the amount and payment terms. You pay in two instalments: 50% at the start, 50% on delivery, once you are happy with the site.",
+      },
+      {
+        q: "How long until my website is ready?",
+        a: "The Starter package is delivered within 5 days once we have your texts and photos. For Pro and Custom, the quote gives the exact timeline.",
+      },
+      {
+        q: "Who owns the website?",
+        a: "You do. The domain name is registered in your name and the website belongs to you.",
+      },
+    ],
+    ctaTitle: "Let's talk about your website",
+    ctaText: "Free quote within 24 hours, no commitment.",
+    serviceName: "Website design for businesses in France and Europe",
+  },
+}[lang];
+
+const path = localizePath("/creation-site-web-france", lang);
+const jsonLd = [
+  {
+    ...serviceLd({
+      name: T.serviceName,
+      serviceType: lang === "fr" ? "Création de site web" : "Website design",
+      description: T.metaDescription,
+      path,
+      image: "/og-fastdevweb.jpg",
+      lang,
+    }),
+    areaServed: ["FR", "BE", "CH", "LU"],
+  },
+  faqPage(T.faq),
+  breadcrumbs([
+    { name: T.crumbHome, path: localizePath("/", lang) },
+    { name: T.crumb, path },
+  ]),
+];
+---
+
+<MainLayout title={T.metaTitle} description={T.metaDescription} jsonLd={jsonLd}>
+  <!-- Hero -->
+  <Section id="france-hero">
+    <div class="mt-[130px] mb-[40px] lg:mt-[170px] lg:mb-[70px] flex flex-col gap-7 lg:w-[80%]">
+      <span class="text-base font-medium tracking-wide uppercase">{T.kicker}</span>
+      <h1>
+        {T.h1a} <span class="greenhead">{T.h1b}</span>
+        {T.h1c}
+      </h1>
+      <p class="text-[1.15rem] max-w-[720px]">{T.lead}</p>
+      <a href={quote()} class="btn-primary text-center w-full md:w-fit">{T.cta}</a>
+    </div>
+  </Section>
+
+  <!-- Why Morocco -->
+  <Section id="pourquoi">
+    <div class="mb-[64px] lg:mb-[120px]">
+      <h2 class="greenhead w-fit mb-8 lg:mb-12">{T.whyTitle}</h2>
+      <div class="grid sm:grid-cols-2 gap-6">
+        {
+          T.why.map(([title, text]) => (
+            <div class="flex gap-4 p-[30px] rounded-[30px] bg-dark text-white">
+              <svg aria-hidden="true" class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#b9ff66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"></path></svg>
+              <div class="flex flex-col gap-1">
+                <h3 class="text-[1.15rem]">{title}</h3>
+                <p class="text-base text-white/80">{text}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </Section>
+
+  <!-- Services -->
+  <Section id="services-france">
+    <div class="mb-[64px] lg:mb-[120px]">
+      <h2 class="mb-8 lg:mb-12">{T.servicesTitle}</h2>
+      <div class="grid sm:grid-cols-2 gap-6">
+        {
+          services.map((s) => (
+            <a
+              href={localizePath(`/services/${s.slug}`, lang)}
+              class="flex flex-col gap-3 p-[30px] rounded-[30px] border border-dark shadow-[0px_5px_0px_#191a23] bg-white hover:bg-green transition-colors"
+            >
+              <h3 class="text-[1.3rem]">{s.title.join(" ")}</h3>
+              <p class="text-base">{s.tagline}</p>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </Section>
+
+  <!-- Prices -->
+  <Section id="prix">
+    <div class="mb-[64px] lg:mb-[120px]">
+      <h2 class="greenhead w-fit mb-8 lg:mb-12">{T.pricesTitle}</h2>
+      <div class="grid lg:grid-cols-3 gap-8">
+        {
+          packs.map((p) => (
+            <article
+              class={`flex flex-col gap-5 p-[28px] sm:p-[40px] rounded-[45px] border border-dark shadow-[0px_5px_0px_#191a23] ${p.featured ? "bg-green" : "bg-white"}`}
+            >
+              <h3 class="text-[1.5rem]">{p.name}</h3>
+              <p class="text-base -mt-2">{p.tagline}</p>
+              <p class="text-[2.2rem] font-medium leading-none">{formatPrice(p, lang)}</p>
+              <p class="text-base -mt-2">{T.approx(euros(p.price))}</p>
+              <ul class="flex flex-col gap-3 text-base">
+                {p.features.map((f) => (
+                  <li class="flex items-start gap-3">
+                    <svg aria-hidden="true" class="w-5 h-5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="#191a23" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"></path></svg>
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <a href={quote(p.id)} class={`mt-auto text-center ${p.featured ? "btn-primary" : "btn-secondary"}`}>
+                {T.choose}
+              </a>
+            </article>
+          ))
+        }
+      </div>
+      <p class="mt-6 text-base text-center">{T.pricesNote}</p>
+    </div>
+  </Section>
+
+  <!-- GDPR -->
+  <Section id="rgpd">
+    <div class="mb-[64px] lg:mb-[120px] p-[40px] rounded-[30px] bg-[#F3F3F3] border border-dark max-w-[980px]">
+      <h2 class="text-[1.6rem] mb-4">{T.rgpdTitle}</h2>
+      <p>{T.rgpd}</p>
+    </div>
+  </Section>
+
+  <!-- FAQ -->
+  <Section id="faq">
+    <div class="mb-[64px] lg:mb-[100px] max-w-[900px]">
+      <h2 class="mb-6 lg:mb-10">{T.faqTitle}</h2>
+      <div class="flex flex-col gap-4">
+        {
+          T.faq.map((item) => (
+            <details class="group rounded-[30px] border border-dark shadow-[0px_5px_0px_#191a23] bg-white px-8 py-6">
+              <summary class="cursor-pointer list-none flex justify-between items-center gap-6 font-medium">
+                {item.q}
+                <span aria-hidden="true" class="text-[1.6rem] leading-none transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <p class="mt-4">{item.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </Section>
+
+  <!-- Call to action -->
+  <Section id="france-cta">
+    <div class="mb-[72px] lg:mb-[140px] flex flex-col lg:flex-row lg:items-center justify-between gap-8 p-[40px] sm:p-[60px] rounded-[45px] bg-dark text-white">
+      <div class="flex flex-col gap-3">
+        <h2>{T.ctaTitle}</h2>
+        <p class="text-white/80">{T.ctaText}</p>
+      </div>
+      <a href={quote()} class="btn-tertiary text-center shrink-0">{T.cta}</a>
+    </div>
+  </Section>
+</MainLayout>

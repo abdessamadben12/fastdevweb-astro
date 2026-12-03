@@ -10,7 +10,7 @@ export type Lang = keyof typeof languages;
 
 const en = {
   meta: {
-    homeTitle: "FastDevWeb – Web Development & Design Agency in Morocco",
+    homeTitle: "Web Design Agency in Morocco – Websites from 2,490 MAD",
     homeDescription:
       "FastDevWeb builds fast, SEO-ready websites, online stores and mobile apps for businesses in Morocco and worldwide. Based in Casablanca. Free quote in 24h.",
     servicesTitle: "Web Design, Development & SEO Services | FastDevWeb",
@@ -37,7 +37,7 @@ const en = {
     language: "Language",
   },
   hero: {
-    title: "Web development & design agency for growing businesses",
+    title: "Web design agency in Morocco for growing businesses",
     text: "FastDevWeb designs and builds fast, SEO-ready websites, online stores and mobile apps for businesses in Morocco and worldwide — from the first idea to launch, SEO and social media.",
     cta: "Book a free consultation",
   },
@@ -79,6 +79,15 @@ const en = {
     ],
     stepText:
       "During the initial consultation, we will discuss your business goals and objectives, target audience, and current marketing efforts. This will allow us to understand your needs and tailor our services to best fit your requirements.",
+    /* One text per step (same order as `steps`) */
+    stepTexts: [
+      "A first call, by video, phone or WhatsApp: your business, your customers, your goals and your budget. You leave with a clear recommendation, even if you don't work with us.",
+      "We study your competitors and what your customers search on Google, then set the site structure, the target keywords and the content of each page. Quote and timeline are agreed before we start.",
+      "We design the key pages for mobile and desktop, in your brand colours. You approve the mock-up before development: no surprises on delivery day.",
+      "We build a fast, secure website with SEO basics built in: titles, tags, structured data, loading speed and WhatsApp or call buttons.",
+      "We test the site on phone, tablet and desktop, connect the domain, HTTPS, Google Search Console and your Google Business Profile, then put it live.",
+      "After delivery we stay available: fixes, small changes, traffic and ranking follow-up. Yearly maintenance keeps your site updated and backed up.",
+    ],
   },
   team: {
     title: "Team",
@@ -137,7 +146,7 @@ const en = {
     deadline: "Desired deadline",
     choose: "Select...",
     other: "Other",
-    budgets: ["Less than $500", "$500 - $1,500", "$1,500 - $5,000", "More than $5,000"],
+    budgets: ["Less than 3,000 MAD (≈ €280)", "3,000 – 5,000 MAD (≈ €280 – €460)", "5,000 – 10,000 MAD (≈ €460 – €920)", "More than 10,000 MAD (≈ €920)"],
     deadlines: ["As soon as possible", "Within 1 month", "1 to 3 months", "Flexible"],
     sending: "Sending...",
     success: "Thank you! Your message has been sent. We will reply within 24 hours.",
@@ -291,18 +300,18 @@ export type UI = typeof en;
 
 const fr: UI = {
   meta: {
-    homeTitle: "FastDevWeb – Agence de création de sites web au Maroc",
+    homeTitle: "Création Site Web Maroc : Agence Web dès 2 490 DH en 2026",
     homeDescription:
-      "FastDevWeb crée des sites web rapides et optimisés SEO, des boutiques en ligne et des applications mobiles. Agence web à Casablanca, au Maroc et à l'international.",
-    servicesTitle: "Création de site web, design & SEO – Services | FastDevWeb",
+      "Agence de création de site web au Maroc et pour la France : site pro dès 2 490 DH, livré en 5 jours, rapide et visible sur Google. Devis gratuit en 24 h.",
+    servicesTitle: "Agence Web Maroc : Création de Site, SEO, E-commerce & Apps",
     servicesDescription:
       "Création de site web, design UI/UX, e-commerce, SEO, applications mobiles, réseaux sociaux, hébergement et fabrication de stands : une seule équipe pour votre image.",
-    blogTitle: "Blog création de site web, design & SEO | FastDevWeb",
+    blogTitle: "Blog Création Site Web & SEO au Maroc : Guides 2026",
     blogDescription:
       "Conseils pratiques sur la création de site web, le design UI/UX, le SEO et la performance pour faire grandir votre entreprise en ligne.",
     loginTitle: "Connexion | FastDevWeb",
     loginDescription: "Connectez-vous à votre espace client FastDevWeb.",
-    aboutTitle: "À propos de FastDevWeb – Studio web créatif à Casablanca",
+    aboutTitle: "Agence Web à Casablanca, Maroc : Qui Est FastDevWeb ?",
     aboutDescription:
       "Studio web créatif à Casablanca, FastDevWeb conçoit des sites rapides, des boutiques en ligne et des applications pour des clients au Maroc et dans le monde.",
   },
@@ -318,7 +327,7 @@ const fr: UI = {
     language: "Langue",
   },
   hero: {
-    title: "Agence de création de sites web et de design pour entreprises ambitieuses",
+    title: "Création de sites web au Maroc pour les entreprises ambitieuses",
     text: "FastDevWeb conçoit des sites web rapides et optimisés SEO, des boutiques en ligne et des applications mobiles pour les entreprises au Maroc et à l'international — de l'idée au lancement, au référencement et aux réseaux sociaux.",
     cta: "Réserver une consultation gratuite",
   },
@@ -360,6 +369,15 @@ const fr: UI = {
     ],
     stepText:
       "Lors de la consultation initiale, nous échangeons sur vos objectifs, votre public cible et vos actions marketing actuelles. Cela nous permet de comprendre vos besoins et d'adapter nos services à vos exigences.",
+    /* Un texte par étape (même ordre que `steps`) */
+    stepTexts: [
+      "Un premier échange, en visio, par téléphone ou sur WhatsApp : votre activité, vos clients, vos objectifs et votre budget. Vous repartez avec une recommandation claire, même si vous ne travaillez pas avec nous.",
+      "Nous étudions vos concurrents et les recherches Google de vos clients, puis nous fixons l'arborescence du site, les mots-clés à viser et le contenu de chaque page. Le devis et le délai sont validés avant de commencer.",
+      "Nous dessinons les pages clés sur mobile et sur ordinateur, à vos couleurs. Vous validez la maquette avant le développement : pas de surprise à la livraison.",
+      "Nous développons un site rapide et sécurisé, avec les bases du SEO intégrées : titres, balises, données structurées, vitesse de chargement et boutons WhatsApp ou appel.",
+      "Nous testons le site sur téléphone, tablette et ordinateur, connectons le nom de domaine, le certificat HTTPS, Google Search Console et votre fiche Google Business, puis nous le mettons en ligne.",
+      "Après la livraison, nous restons disponibles : corrections, petites évolutions, suivi des visites et du référencement. La maintenance annuelle garde votre site à jour et sauvegardé.",
+    ],
   },
   team: {
     title: "Équipe",
@@ -418,7 +436,7 @@ const fr: UI = {
     deadline: "Délai souhaité",
     choose: "Choisir...",
     other: "Autre",
-    budgets: ["Moins de 500 $", "500 $ - 1 500 $", "1 500 $ - 5 000 $", "Plus de 5 000 $"],
+    budgets: ["Moins de 3 000 DH (≈ 280 €)", "3 000 – 5 000 DH (≈ 280 – 460 €)", "5 000 – 10 000 DH (≈ 460 – 920 €)", "Plus de 10 000 DH (≈ 920 €)"],
     deadlines: ["Dès que possible", "Sous 1 mois", "1 à 3 mois", "Flexible"],
     sending: "Envoi en cours...",
     success: "Merci ! Votre message a bien été envoyé. Nous vous répondrons sous 24 heures.",

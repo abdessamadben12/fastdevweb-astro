@@ -1,9 +1,6 @@
 ---
+/* The admin of the blog and SEO is a separate app (admin.fastdevweb.com) */
 import { features } from "../data/features";
-import LoginPage from "../views/LoginPage.astro";
 
-/* Disabled with PUBLIC_LOGIN_ENABLED in .env: the page is kept but not reachable */
-if (!features.login) return Astro.redirect("/");
+return Astro.redirect(features.adminUrl);
 ---
-
-<LoginPage />

@@ -24,3 +24,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Articles downloaded from the admin before each build (scripts/fetch-posts.mjs)
+src/data/cms/
+src/assets/blog/
+public/media/

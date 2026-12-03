@@ -1,0 +1,7 @@
+# crontab -u www-data -e
+# Laravel scheduler: scheduled articles, rebuild statuses, Search Console import (6:00),
+# impact measures (6:30), Monday audit (7:00), SEO tasks (7:30) and report (8:00)
+* * * * * cd /var/www/fastdevweb-admin && php artisan schedule:run >> /dev/null 2>&1
+
+# Daily backup of the database and the images (14 days kept)
+30 3 * * * /var/www/fastdevweb-admin/deploy/backup.sh >> /var/www/fastdevweb-admin/storage/logs/backup.log 2>&1

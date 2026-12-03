@@ -5,6 +5,7 @@ import { formatDate, getPosts } from "../data/posts";
 import { getServices } from "../data/services";
 import { getLang, localizePath, useTranslations } from "../i18n/utils";
 import MainLayout from "../layouts/MainLayout.astro";
+import { renderMarkdown } from "../utils/markdown";
 import { blogPosting, breadcrumbs, faqPage } from "../utils/seo";
 import "../styles/globals.css";
 
@@ -17,37 +18,8 @@ const post = posts.find((p) => p.slug === Astro.props.slug)!;
 const related = posts.filter((p) => p.slug !== post.slug).slice(0, 2);
 const relatedServices = getServices(lang).filter((s) => post.services.includes(s.slug));
 
-/* Inline markup: [text](/path) is a link, **text** is bold.
-   Internal paths ("/services/seo") get the current language prefix. */
-const inlinePattern = /\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*/g;
-const toParts = (block: string) => {
-  const parts: { text: string; href?: string; bold?: boolean }[] = [];
-  let last = 0;
-  for (const match of block.matchAll(inlinePattern)) {
-    if (match.index! > last) parts.push({ text: block.slice(last, match.index) });
-    if (match[3]) parts.push({ text: match[3], bold: true });
-    else {
-      const href = match[2].startsWith("/") ? localizePath(match[2], lang) : match[2];
-      parts.push({ text: match[1], href });
-    }
-    last = match.index! + match[0].length;
-  }
-  if (last < block.length) parts.push({ text: block.slice(last) });
-  return parts;
-};
-
-/* Group the flat content array: "## " h2, "### " h3, consecutive "- " items into one list */
-type Node = { kind: "h2" | "h3" | "p"; text: string } | { kind: "ul"; items: string[] };
-const nodes: Node[] = [];
-for (const block of post.content) {
-  if (block.startsWith("- ")) {
-    const prev = nodes[nodes.length - 1];
-    if (prev && prev.kind === "ul") prev.items.push(block.slice(2));
-    else nodes.push({ kind: "ul", items: [block.slice(2)] });
-  } else if (block.startsWith("### ")) nodes.push({ kind: "h3", text: block.slice(4) });
-  else if (block.startsWith("## ")) nodes.push({ kind: "h2", text: block.slice(3) });
-  else nodes.push({ kind: "p", text: block });
-}
+/* Markdown body -> HTML with the site's classes; internal links get the language prefix */
+const bodyHtml = renderMarkdown(post.body, lang);
 
 /* Keep titles under ~60 characters so Google does not truncate them */
 const baseTitle = post.seoTitle ?? post.title;
@@ -59,12 +31,13 @@ const updatedLabel = lang === "fr" ? "Mis à jour le" : "Updated";
 
 <MainLayout
   title={pageTitle}
-  description={post.excerpt}
+  description={post.description ?? post.excerpt}
   ogType="article"
+  robots={post.noindex}
   jsonLd={[
     blogPosting({
       title: post.title,
-      description: post.excerpt,
+      description: post.description ?? post.excerpt,
       path: localizePath(`/blog/${post.slug}/`, lang),
       image: post.img.src,
       date: post.date,
@@ -96,50 +69,10 @@ const updatedLabel = lang === "fr" ? "Mis à jour le" : "Updated";
       <picture
         class="flex justify-center my-10 p-10 rounded-[45px] bg-white border border-dark shadow-[0px_5px_0px_#191a23]"
       >
-        <Image src={post.img} alt={post.title} class="h-[220px] w-auto" />
+        <Image src={post.img} alt={post.imgAlt ?? post.title} class="h-[220px] w-auto" />
       </picture>
 
-      <div class="flex flex-col gap-6 post-body">
-        {
-          nodes.map((node) =>
-            node.kind === "h2" ? (
-              <h2 class="mt-6">{node.text}</h2>
-            ) : node.kind === "h3" ? (
-              <h3 class="mt-2">{node.text}</h3>
-            ) : node.kind === "ul" ? (
-              <ul class="list-disc pl-6 flex flex-col gap-3 text-[1.15rem] leading-relaxed marker:text-dark">
-                {node.items.map((item) => (
-                  <li>
-                    {toParts(item).map((part) =>
-                      part.href ? (
-                        <a href={part.href} class="underline decoration-green decoration-2 underline-offset-4 font-medium hover:bg-green">{part.text}</a>
-                      ) : part.bold ? (
-                        <strong>{part.text}</strong>
-                      ) : (
-                        part.text
-                      )
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p class="text-[1.15rem] leading-relaxed">
-                {toParts(node.text).map((part) =>
-                  part.href ? (
-                    <a href={part.href} class="underline decoration-green decoration-2 underline-offset-4 font-medium hover:bg-green">
-                      {part.text}
-                    </a>
-                  ) : part.bold ? (
-                    <strong>{part.text}</strong>
-                  ) : (
-                    part.text
-                  )
-                )}
-              </p>
-            )
-          )
-        }
-      </div>
+      <div class="flex flex-col gap-6 post-body" set:html={bodyHtml} />
 
       {
         post.faq && post.faq.length > 0 && (

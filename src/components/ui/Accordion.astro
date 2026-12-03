@@ -16,7 +16,7 @@ const icons = [i1, i2, i3, i4, i5, i6];
 const content = t.steps.map((title, i) => ({
   index: i + 1,
   title,
-  description: t.stepText,
+  description: t.stepTexts?.[i] ?? t.stepText,
   icon: icons[i],
 }));
 ---

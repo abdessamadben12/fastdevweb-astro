@@ -27,10 +27,10 @@ const links = [
   { name: t.nav.about, href: "/about" },
   { name: t.footer.testimonials, href: "/#testimonials" },
   { name: t.nav.blog, href: "/blog" },
+  { name: lang === "fr" ? "Site web pour la France" : "Websites for Europe", href: "/creation-site-web-france" },
 ];
 /* Optional links, switched in .env */
 if (features.realisations) links.splice(2, 0, { name: t.nav.cases, href: "/#cases" });
-if (features.login) links.push({ name: t.nav.login, href: "/login" });
 
 /* Footer links to every service page: crawlable internal links on all pages */
 const services = getServices(lang);

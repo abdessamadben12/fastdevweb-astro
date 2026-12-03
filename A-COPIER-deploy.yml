@@ -1,0 +1,56 @@
+# À COPIER à la place de .github/workflows/deploy.yml, puis supprimer ce fichier.
+# (Claude ne peut pas écrire dans le dossier .github de votre PC.)
+# Builds the static site and publishes it on GitHub Pages:
+# - at every push on master,
+# - when an article is published in the admin (event "cms-publish" sent by admin.fastdevweb.com),
+# - by hand (Actions > Deploy to GitHub Pages > Run workflow).
+# The articles come from the admin API: set the secrets CMS_API_URL and CMS_API_TOKEN in
+# Settings > Secrets and variables > Actions. Without them, the articles in src/data/*.ts are used.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [master]
+  repository_dispatch:
+    types: [cms-publish]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download the articles from the admin
+        run: node scripts/fetch-posts.mjs
+        env:
+          CMS_API_URL: ${{ secrets.CMS_API_URL }}
+          CMS_API_TOKEN: ${{ secrets.CMS_API_TOKEN }}
+      - uses: withastro/action@v3
+        env:
+          PUBLIC_FORM_EMAIL: ${{ vars.PUBLIC_FORM_EMAIL }}
+          PUBLIC_FORM_CC: ${{ vars.PUBLIC_FORM_CC }}
+          PUBLIC_SHOW_REALISATIONS: ${{ vars.PUBLIC_SHOW_REALISATIONS }}
+          PUBLIC_ADMIN_URL: ${{ vars.PUBLIC_ADMIN_URL }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,58 @@
+<?php
+
+// French validation messages (compact list of the rules used by the admin)
+return [
+    'accepted' => 'Le champ :attribute doit être accepté.',
+    'array' => 'Le champ :attribute doit être une liste.',
+    'boolean' => 'Le champ :attribute doit être vrai ou faux.',
+    'confirmed' => 'La confirmation du champ :attribute ne correspond pas.',
+    'current_password' => 'Le mot de passe est incorrect.',
+    'date' => 'Le champ :attribute n\'est pas une date valide.',
+    'email' => 'Le champ :attribute doit être une adresse email valide.',
+    'exists' => 'La valeur du champ :attribute n\'existe pas.',
+    'file' => 'Le champ :attribute doit être un fichier.',
+    'image' => 'Le fichier :attribute doit être une image.',
+    'in' => 'La valeur du champ :attribute n\'est pas valide.',
+    'integer' => 'Le champ :attribute doit être un nombre entier.',
+    'json' => 'Le champ :attribute doit être un JSON valide.',
+    'max' => [
+        'array' => 'Le champ :attribute ne peut pas contenir plus de :max éléments.',
+        'file' => 'Le fichier :attribute ne doit pas dépasser :max Ko.',
+        'numeric' => 'Le champ :attribute ne doit pas dépasser :max.',
+        'string' => 'Le champ :attribute ne doit pas dépasser :max caractères.',
+    ],
+    'mimes' => 'Le fichier :attribute doit être de type : :values.',
+    'min' => [
+        'array' => 'Le champ :attribute doit contenir au moins :min éléments.',
+        'file' => 'Le fichier :attribute doit faire au moins :min Ko.',
+        'numeric' => 'Le champ :attribute doit être au moins :min.',
+        'string' => 'Le champ :attribute doit contenir au moins :min caractères.',
+    ],
+    'numeric' => 'Le champ :attribute doit être un nombre.',
+    'password' => [
+        'letters' => 'Le champ :attribute doit contenir au moins une lettre.',
+        'mixed' => 'Le champ :attribute doit contenir au moins une majuscule et une minuscule.',
+        'numbers' => 'Le champ :attribute doit contenir au moins un chiffre.',
+        'symbols' => 'Le champ :attribute doit contenir au moins un symbole.',
+        'uncompromised' => 'Ce :attribute est apparu dans une fuite de données. Choisissez-en un autre.',
+    ],
+    'regex' => 'Le format du champ :attribute n\'est pas valide.',
+    'required' => 'Le champ :attribute est obligatoire.',
+    'starts_with' => 'Le champ :attribute doit commencer par : :values.',
+    'string' => 'Le champ :attribute doit être un texte.',
+    'unique' => 'Cette valeur du champ :attribute est déjà utilisée.',
+    'uploaded' => 'Le fichier :attribute n\'a pas pu être envoyé.',
+    'url' => 'Le champ :attribute doit être une URL valide.',
+
+    'attributes' => [
+        'name' => 'nom',
+        'email' => 'email',
+        'password' => 'mot de passe',
+        'current_password' => 'mot de passe actuel',
+        'role' => 'rôle',
+        'code' => 'code',
+        'keyword' => 'mot-clé',
+        'files' => 'fichiers',
+        'files.*' => 'image',
+    ],
+];
